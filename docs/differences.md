@@ -21,5 +21,6 @@ None.
 - **The Java's order is a comparator and not the natural order.** `java.util.UUID.compareTo`
   compares the two halves as signed numbers, and a library cannot change it. The order by the
   octets is `Uuids.OCTET_ORDER`, which answers the question as every port does.
-- **The Java adds no member for the text or the version.** `UUID.toString()` and `UUID.version()`
-  answer both rightly, and a test of the port holds them to that.
+- **The Java adds no member for the text.** `UUID.toString()` answers it rightly, and a test of
+  the port holds it to that. The version is the library's, `Uuids.version`: `UUID.version()`
+  answers in every variant.

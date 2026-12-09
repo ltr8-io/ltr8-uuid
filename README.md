@@ -23,7 +23,8 @@ The first version reads, writes and inspects a UUID, and makes none.
   hexadecimal digits separated by hyphens, the digits in either case. Braces, a `urn:uuid:`
   prefix and the 32 digits without hyphens are refused.
 - **It is written back** in that form, and converted to and from its 16 octets.
-- **It is inspected**: its variant, its version, and the time a version 1, 6 or 7 carries.
+- **It is inspected**: its variant, its version where the variant is the one RFC 9562 defines,
+  and the time a version 1, 6 or 7 carries.
 - **No UUID is generated**, of any version: the library has no clock, no source of randomness and
   no hashing.
 

@@ -36,6 +36,16 @@ each port's own, is for reading, and may change.
   says in the same row that it includes the Nil UUID, whose digit is `0`. Its bits are `0xxx`. A
   port answers that variant for `0` to `7`.
 
+## What the version is
+
+- The version is answered only in the variant RFC 9562 defines, and for no other variant, the
+  Nil and the Max UUIDs among them. A version says how a UUID was made only within that variant:
+  in another the same four bits are part of a layout the RFC does not define. A platform's own
+  UUID type may answer them whatever the variant, as `java.util.UUID.version()` does, and so
+  report a version the UUID does not have.
+- Within that variant the field is answered as it is, 0 to 15, also where the RFC gives the value
+  no meaning: 0, and 9 to 15.
+
 ## What the time is
 
 - The time is answered for versions 1, 6 and 7 of the variant RFC 9562 defines, and for no other
