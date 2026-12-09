@@ -19,9 +19,9 @@ and the suite are designed together.
   port's adapter is written from that contract alone.
 - **Cases with stated answers**, taken from RFC 9562 where the RFC gives them, its test vectors
   among them. A comparison of ports alone cannot find a mistake every port shares.
-- **Answers that cannot be stated are compared by what must hold of them.** A UUID made from a
-  clock or from random numbers differs on every run and in every port: the suite holds its
-  version, its variant and its layout, and does not compare its value.
+- **Every answer can be stated.** The library makes no UUID, so no answer depends on a clock or
+  on random numbers: each case is a text or 16 octets, a question, and the answer, or the reason
+  and the index of the refusal. A refusal's message is each port's own and is not compared.
 - **A deliberate difference is a rule that names its entry** of `docs/differences.md`, allows that
   difference and nothing wider, and is added with the entry in one change.
 - **It runs in CI here**, against each port's `main`, on the oldest runtime each port admits and

@@ -48,3 +48,5 @@ Each port by its own Releasing section, on the owner's word for that version of 
 1. `README.md`'s table names the version each port has released.
 2. This repository is tagged `vX.Y.Z`, on the owner's word.
 3. Each issue of the milestone is closed, and the milestone with them.
+4. The branches merged for those issues are deleted, on GitHub and in the local clones, here and
+   in each port.

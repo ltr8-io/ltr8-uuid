@@ -14,8 +14,13 @@ this repository for changes and updates the website from them, so what is on `ma
 website's source. The manager does not edit the website: what the website should say is written
 here.
 
-The project is being set up. No port holds an implementation, the conformance suite is not
+The project is being set up. No port's implementation is merged, the conformance suite is not
 written, and nothing is released.
+
+The owner has ruled on what the first version answers, and `README.md` states it: the library's
+own value type, the one text form of RFC 9562, the 16 octets, the variant, the version and the
+time of a version 1, 6 or 7, and no generation of any UUID. A question outside that is a proposal,
+and an issue here.
 
 ## The ports
 
@@ -59,6 +64,9 @@ A new port's directory is `../ltr8-uuid-<language>` and its repository
   head commit. A finding goes back to the writer, and the pull request is assessed again.
 - **Only a release waits for the owner's word**: its tag, and its publishing. A commit to a branch
   waits for nothing.
+- **Merged branches are cleaned up after the issue is closed.** Once an issue is closed, the
+  branches merged for it are deleted, on GitHub and in the local clones, here and in each port.
+  The merge commit keeps a branch's history on `main`.
 - **Publishing to a registry is the owner's own act**: a Central deployment published, an npm
   stage approved. No agent takes it.
 - **A worker does not inherit a port's context from here.** A session in this directory loads this
@@ -113,6 +121,7 @@ A new port's directory is `../ltr8-uuid-<language>` and its repository
    `docs/releasing.md` is the rule.
 7. `README.md`'s table names the version each port has released, and this repository is tagged
    `vX.Y.Z`.
+8. Each issue the release settles is closed, and the branches merged for it are deleted.
 
 A change here goes the same way: a branch, a pull request, an assessment where it holds code, and
 the manager's merge. A commit that settles an issue naming no port ends `Closes #N`; one for an
@@ -143,6 +152,7 @@ and GitHub's setting that restricts pull-request creation to collaborators enfor
 ```bash
 gh issue list --milestone 1.0.0        # what the first project version waits on
 gh pr list -R ltr8-io/ltr8-uuid-java   # a port's open pull requests
+git branch -r --merged origin/main     # in a repository: branches a closed issue leaves to delete
 ```
 
 The suite's commands join these when it is written.

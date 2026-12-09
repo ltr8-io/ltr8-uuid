@@ -9,8 +9,23 @@ repository is the project's hub, and holds what the ports share and none of them
 the conformance suite and the versions, for every language. The documentation of the ltr8
 libraries is published at https://ltr8.io.
 
-The project is being set up. No port holds an implementation, and nothing is released. What the
-library answers is settled in the project's first issues.
+The project is being set up. Nothing is released, and no port's implementation is merged.
+
+## What the library answers
+
+The first version reads, writes and inspects a UUID, and makes none.
+
+- **The value is the library's own type**, with conversions to and from the platform's UUID type
+  where the platform has one.
+- **One text form is read**: the 36 characters of RFC 9562, groups of 8, 4, 4, 4 and 12
+  hexadecimal digits separated by hyphens, the digits in either case. Braces, a `urn:uuid:`
+  prefix and the 32 digits without hyphens are refused.
+- **It is written back** in that form, and converted to and from its 16 octets.
+- **It is inspected**: its variant, its version, and the time a version 1, 6 or 7 carries.
+- **No UUID is generated**, of any version: the library has no clock, no source of randomness and
+  no hashing.
+
+[`docs/surface.md`](docs/surface.md) gives each question and its name in each language.
 
 ## The ports
 
