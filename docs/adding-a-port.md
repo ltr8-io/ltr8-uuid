@@ -6,9 +6,10 @@ A port is the library in another language: the same questions, answered in that 
 
 1. **An issue here, labelled `new port`.**
 2. **What does the platform give?** List what the language's standard library already does with a
-   UUID, and what a port needs of its host: random numbers fit for an identifier, a clock, a
-   hash. That list decides what the port asks of its platform and what it carries. It is the
-   port's first design decision and goes in its `CLAUDE.md`.
+   UUID: its own UUID type, which the port converts to and from and does not wrap, and where that
+   type reads text the RFC refuses or orders differently from the octets. The library makes no
+   UUID, so a port needs no clock, no random numbers and no hash. It is the port's first design
+   decision and goes in its `CLAUDE.md`.
 3. **The names**, in the language's idiom, as a column of [`surface.md`](surface.md). The
    questions are fixed; a method, a function, a builder or a record is the language's choice.
 4. **What it will not have**, and why, as entries of [`differences.md`](differences.md).

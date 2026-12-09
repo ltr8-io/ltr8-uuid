@@ -110,6 +110,17 @@ Then `gh pr merge <n> --merge`, in the port: a merge commit, which keeps the bra
 history. Then the suite on the merged `main` branches. The issue stays open: it closes when its
 fix is released in every port it names.
 
+The branch stays until then. Once the issue is closed, the branches merged for it are deleted, on
+GitHub and in the local clone, in every repository that has one:
+
+```
+git branch -r --merged origin/main        # after a fetch: what is merged, main apart
+git push origin --delete <branch>
+git branch -d <branch>
+```
+
+A branch that is not merged is not touched.
+
 ## 5. What waits for the owner
 
 A release: its tag and its publishing (`docs/releasing.md`). Nothing else. Tell the owner what
