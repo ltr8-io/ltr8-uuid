@@ -96,10 +96,13 @@ A new port's directory is `../ltr8-uuid-<language>` and its repository
 - `all ports` stands in place of the per-port labels. It means every port in the README's table
   when the fix is released, a port added meanwhile included.
 - There is a milestone for each project version, `X.Y.Z`.
-- An issue that names ports is closed when its fix is released in every port it names, not when a
-  pull request merges. A port's commits and pull request name the issue as
-  `Refs ltr8-io/ltr8-uuid#N`, never with a closing keyword (`Closes`, `Fixes`), which would close
-  it at the merge.
+- An issue of code that names ports is closed when its fix is released in every port it names,
+  not when a pull request merges: a consumer has the fix only once it is published. A port's
+  commits and pull request name the issue as `Refs ltr8-io/ltr8-uuid#N`, never with a closing
+  keyword (`Closes`, `Fixes`), which would close it at the merge.
+- An issue of documentation or configuration is closed as soon as its change is done: on `main`
+  in every repository it names, whatever its labels. A README, another document, a setting of a
+  repository or of its CI waits for no release.
 - An issue that names no port (`hub`, `conformance`) is closed when the change that settles it is
   on `main` here. A `new port` issue is closed when the port has released the project version.
 - The outstanding work is the open issues and nothing else: no repository keeps a backlog file.
@@ -122,7 +125,9 @@ A new port's directory is `../ltr8-uuid-<language>` and its repository
    `docs/releasing.md` is the rule.
 7. `README.md`'s table names the version each port has released, and this repository is tagged
    `vX.Y.Z`.
-8. Each issue the release settles is closed, and the branches merged for it are deleted.
+8. Each issue the release settles is closed, and the branches merged for it are deleted. An issue
+   of documentation or configuration does not come this far: it is closed at step 5, when its
+   last pull request is merged, and its branches are deleted then.
 
 A change here goes the same way: a branch, a pull request, an assessment where it holds code, and
 the manager's merge. A commit that settles an issue naming no port ends `Closes #N`; one for an
