@@ -4,7 +4,7 @@ A difference between two ports is a defect in one of them unless it is listed he
 what differs, why, and whether it changes an answer: one that does has a rule in the conformance
 suite, named in the entry, so that the suite expects it and nothing else.
 
-One is listed. The Java's implementation is on a branch, and the TypeScript is not written.
+Three are listed, none of which changes an answer.
 
 ## Ones that change an answer
 
@@ -12,7 +12,15 @@ None.
 
 ## Ones that change no answer
 
-- **The two 64-bit halves are the Java's alone.** `Uuid.mostSignificantBits()`,
-  `leastSignificantBits()` and `Uuid.ofBits(long, long)` are the companion of its conversion to
-  and from `java.util.UUID`, which holds a UUID that way. The question every port answers is the
-  16 octets, and how a port stores the value is its own choice.
+- **The value is the JDK's type in Java and the port's own in TypeScript.** `java.util.UUID` is
+  immutable, equal by value and holds any 128 bits, so the Java answers with it and adds what it
+  lacks as the static members of `Uuids`. JavaScript has no UUID type: its `crypto.randomUUID`
+  answers text. The TypeScript's `Uuid` is the lower-case text under a branded type that only
+  `parseUuid` and `uuidFromBytes` produce, so it is compared with `===`, is the key of a `Map` as
+  it stands, and orders as a string in the order of its octets.
+- **The Java's order is a comparator and not the natural order.** `java.util.UUID.compareTo`
+  compares the two halves as signed numbers, and a library cannot change it. The order by the
+  octets is `Uuids.OCTET_ORDER`, which answers the question as every port does.
+- **The Java adds no member for the text.** `UUID.toString()` answers it rightly, and a test of
+  the port holds it to that. The version is the library's, `Uuids.version`: `UUID.version()`
+  answers in every variant.

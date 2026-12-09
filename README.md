@@ -15,13 +15,16 @@ The project is being set up. Nothing is released, and no port's implementation i
 
 The first version reads, writes and inspects a UUID, and makes none.
 
-- **The value is the library's own type**, with conversions to and from the platform's UUID type
-  where the platform has one.
+- **The value is the platform's own UUID type, where it has one built in**, and no new type is
+  defined beside it. `java.util.UUID` is one: it holds any 128 bits with nothing lost, and is
+  immutable, which is preferred. Where the platform has none, as JavaScript has none, the port
+  defines its own. The answers are the same in every port, and the type is each port's.
 - **One text form is read**: the 36 characters of RFC 9562, groups of 8, 4, 4, 4 and 12
   hexadecimal digits separated by hyphens, the digits in either case. Braces, a `urn:uuid:`
   prefix and the 32 digits without hyphens are refused.
 - **It is written back** in that form, and converted to and from its 16 octets.
-- **It is inspected**: its variant, its version, and the time a version 1, 6 or 7 carries.
+- **It is inspected**: its variant, its version where the variant is the one RFC 9562 defines,
+  and the time a version 1, 6 or 7 carries.
 - **No UUID is generated**, of any version: the library has no clock, no source of randomness and
   no hashing.
 

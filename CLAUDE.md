@@ -17,10 +17,10 @@ here.
 The project is being set up. No port's implementation is merged, the conformance suite is not
 written, and nothing is released.
 
-The owner has ruled on what the first version answers, and `README.md` states it: the library's
-own value type, the one text form of RFC 9562, the 16 octets, the variant, the version and the
-time of a version 1, 6 or 7, and no generation of any UUID. A question outside that is a proposal,
-and an issue here.
+The owner has ruled on what the first version answers, and `README.md` states it: the
+platform's own UUID type where it has one, the one text form of RFC 9562, the 16 octets, the
+variant, the version and the time of a version 1, 6 or 7, and no generation of any UUID. A
+question outside that is a proposal, and an issue here.
 
 ## The ports
 
