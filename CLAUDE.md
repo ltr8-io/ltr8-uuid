@@ -14,8 +14,8 @@ this repository for changes and updates the website from them, so what is on `ma
 website's source. The manager does not edit the website: what the website should say is written
 here.
 
-The project is being set up. No port's implementation is merged, the conformance suite is not
-written, and nothing is released.
+The project is being set up. The Java's implementation is merged in its repository and the
+TypeScript's is not, the conformance suite is not written, and nothing is released.
 
 The owner has ruled on what the first version answers, and `README.md` states it: the
 platform's own UUID type where it has one, the one text form of RFC 9562, the 16 octets, the
