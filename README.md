@@ -9,7 +9,8 @@ repository is the project's hub, and holds what the ports share and none of them
 the conformance suite and the versions, for every language. The documentation of the ltr8
 libraries is published at https://ltr8.io.
 
-The project is being set up. Nothing is released, and no port's implementation is merged.
+The project is being set up. Nothing is released. The Java's implementation is merged in its
+repository, and the TypeScript's is not.
 
 ## What the library answers
 

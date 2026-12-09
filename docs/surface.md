@@ -9,8 +9,8 @@ writes and inspects a UUID, and makes none. Before a port's first version its na
 after it, a rename is a major version.
 
 The names are those of each port's first implementation, and are confirmed here when it is merged
-in the port's repository. The Java's is on a branch there. The TypeScript's is written inside the
-TSON implementation it is extracted from.
+in the port's repository. The Java's is merged, and its names here are those of its sources. The
+TypeScript's is written inside the TSON implementation it is extracted from.
 
 A name that is the platform's own is marked so: the port adds no member where its platform
 already answers rightly, and holds that answer with a test.
