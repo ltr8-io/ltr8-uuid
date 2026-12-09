@@ -107,10 +107,11 @@ The manager merges when the assessment is clean. Before it does:
   for a difference, `README.md`'s table, and the issue, which links each port's pull request.
 
 Then `gh pr merge <n> --merge`, in the port: a merge commit, which keeps the branch visible in
-history. Then the suite on the merged `main` branches. The issue stays open: it closes when its
-fix is released in every port it names.
+history. Then the suite on the merged `main` branches. An issue of code stays open: it closes
+when its fix is released in every port it names. An issue of documentation or configuration is
+closed now, if this merge is the last it waits on.
 
-The branch stays until then. Once the issue is closed, the branches merged for it are deleted, on
+The branch stays until the issue is closed. Once it is, the branches merged for it are deleted, on
 GitHub and in the local clone, in every repository that has one:
 
 ```
