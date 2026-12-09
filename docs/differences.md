@@ -15,4 +15,4 @@ None.
 - **The two 64-bit halves are the Java's alone.** `Uuid.mostSignificantBits()`,
   `leastSignificantBits()` and `Uuid.ofBits(long, long)` are the companion of its conversion to
   and from `java.util.UUID`, which holds a UUID that way. The question every port answers is the
-  16 octets.
+  16 octets, and how a port stores the value is its own choice.
