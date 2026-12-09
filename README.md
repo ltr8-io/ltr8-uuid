@@ -25,7 +25,9 @@ The first version reads, writes and inspects a UUID, and makes none.
 - **No UUID is generated**, of any version: the library has no clock, no source of randomness and
   no hashing.
 
-[`docs/surface.md`](docs/surface.md) gives each question and its name in each language.
+[`docs/surface.md`](docs/surface.md) gives each question and its name in each language, and
+[`docs/answers.md`](docs/answers.md) the answers a port could give differently and still seem
+right: the order in which text is refused, and where RFC 9562 contradicts itself.
 
 ## The ports
 

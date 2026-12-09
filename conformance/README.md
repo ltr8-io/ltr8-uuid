@@ -18,7 +18,8 @@ and the suite are designed together.
   else. Its contract is written here: how it is invoked, what it reads and what it writes. A new
   port's adapter is written from that contract alone.
 - **Cases with stated answers**, taken from RFC 9562 where the RFC gives them, its test vectors
-  among them. A comparison of ports alone cannot find a mistake every port shares.
+  among them. A comparison of ports alone cannot find a mistake every port shares. Each rule of
+  [`docs/answers.md`](../docs/answers.md) has cases of its own.
 - **Every answer can be stated.** The library makes no UUID, so no answer depends on a clock or
   on random numbers: each case is a text or 16 octets, a question, and the answer, or the reason
   and the index of the refusal. A refusal's message is each port's own and is not compared.

@@ -41,6 +41,7 @@ A new port's directory is `../ltr8-uuid-<language>` and its repository
 | -------------------------------------------------------------- | ----------------------------------------- |
 | `conformance/` — the suite that says the ports agree           | its own tests                             |
 | `docs/surface.md` — each question's name in each language      | its public surface and its README         |
+| `docs/answers.md` — the answers a port could give differently  | each as an invariant, with its test       |
 | `docs/differences.md` — where ports differ on purpose          | its design, in its `CLAUDE.md`            |
 | `docs/adding-a-port.md`                                        | how its build does it                     |
 | `docs/releasing.md` — the rules every release keeps            | its release steps and its registry        |
