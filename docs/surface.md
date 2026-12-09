@@ -33,11 +33,8 @@ already answers rightly, and holds that answer with a test.
 | ------------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | The variant                                      | `Uuids.variant(uuid)` → `UuidVariant`                                   | `uuidVariant(uuid)` → one of four strings                                                    |
 | The four variants                                | `NCS_COMPATIBLE`, `RFC_9562`, `MICROSOFT_COMPATIBLE`, `RESERVED_FUTURE` | the same four, as strings                                                                    |
-| The version, 0 to 15, in the RFC's variant alone | `Uuids.version(uuid)` → `OptionalInt`, empty for any other variant      | `uuidVersion(uuid)`                                                                          |
+| The version, 0 to 15, in the RFC's variant alone | `Uuids.version(uuid)` → `OptionalInt`, empty for any other variant      | `uuidVersion(uuid)` → `number`, `undefined` for any other variant                            |
 | The time of a version 1, 6 or 7                  | `Uuids.timestamp(uuid)` → `Optional<Instant>`, empty for any other      | `uuidTimestamp(uuid)` → `{ epochMilliseconds, epochNanoseconds }`, `undefined` for any other |
-
-The TypeScript's `uuidVersion` is written to answer in every variant, and takes the rule of
-[`answers.md`](answers.md) before it is merged in its port.
 
 The TypeScript's time is the two counts a `Date` and a `Temporal.Instant` are made from, a number
 and a `bigint`, under `Temporal`'s own property names: a `Date` cannot hold 100 nanoseconds, and
