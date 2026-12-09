@@ -12,27 +12,29 @@ The names are those of each port's first implementation, and are confirmed here 
 in the port's repository. The Java's is on a branch there. The TypeScript's is written inside the
 TSON implementation it is extracted from.
 
+A name that is the platform's own is marked so: the port adds no member where its platform
+already answers rightly, and holds that answer with a test.
+
 ## The value
 
 | Question                                         | Java                                           | TypeScript                                       |
 | ------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------ |
-| A UUID, the library's own value                  | `Uuid`, a class                                | `Uuid`, its lower-case text under a branded type |
-| A UUID from its text, 8-4-4-4-12, in either case | `Uuid.parse(text)`                             | `parseUuid(text)`                                |
-| Its text, in lower case                          | `uuid.toString()`                              | the value itself                                 |
-| Its 16 octets, and a UUID from them              | `uuid.toBytes()`, `Uuid.ofBytes(octets)`       | `uuidToBytes(uuid)`, `uuidFromBytes(octets)`     |
-| To and from the platform's UUID type             | `uuid.toJavaUuid()`, `Uuid.fromJavaUuid(uuid)` | none: JavaScript has no UUID type                |
-| The all-zero and the all-one UUIDs               | `Uuid.NIL`, `Uuid.MAX`                         | `NIL_UUID`, `MAX_UUID`                           |
-| Order by the octets as unsigned numbers          | `uuid.compareTo(other)`                        | `compareUuids(a, b)`                             |
-| Equality                                         | `equals`, `hashCode`                           | `===`                                            |
+| A UUID                                           | `java.util.UUID`, the JDK's                    | `Uuid`, its lower-case text under a branded type |
+| A UUID from its text, 8-4-4-4-12, in either case | `Uuids.parse(text)`                            | `parseUuid(text)`                                |
+| Its text, in lower case                          | `uuid.toString()`, the JDK's                   | the value itself                                 |
+| Its 16 octets, and a UUID from them              | `Uuids.toBytes(uuid)`, `Uuids.ofBytes(octets)` | `uuidToBytes(uuid)`, `uuidFromBytes(octets)`     |
+| The all-zero and the all-one UUIDs               | `Uuids.NIL`, `Uuids.MAX`                       | `NIL_UUID`, `MAX_UUID`                           |
+| Order by the octets as unsigned numbers          | `Uuids.OCTET_ORDER`, a `Comparator<UUID>`      | `compareUuids(a, b)`                             |
+| Equality                                         | `equals`, `hashCode`, the JDK's                | `===`                                            |
 
 ## What the bits mean
 
 | Question                        | Java                                                                    | TypeScript                                                                                   |
 | ------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| The variant                     | `uuid.variant()` → `UuidVariant`                                        | `uuidVariant(uuid)` → one of four strings                                                    |
+| The variant                     | `Uuids.variant(uuid)` → `UuidVariant`                                   | `uuidVariant(uuid)` → one of four strings                                                    |
 | The four variants               | `NCS_COMPATIBLE`, `RFC_9562`, `MICROSOFT_COMPATIBLE`, `RESERVED_FUTURE` | the same four, as strings                                                                    |
-| The version, 0 to 15            | `uuid.version()`                                                        | `uuidVersion(uuid)`                                                                          |
-| The time of a version 1, 6 or 7 | `uuid.timestamp()` → `Optional<Instant>`, empty for any other           | `uuidTimestamp(uuid)` → `{ epochMilliseconds, epochNanoseconds }`, `undefined` for any other |
+| The version, 0 to 15            | `uuid.version()`, the JDK's                                             | `uuidVersion(uuid)`                                                                          |
+| The time of a version 1, 6 or 7 | `Uuids.timestamp(uuid)` → `Optional<Instant>`, empty for any other      | `uuidTimestamp(uuid)` → `{ epochMilliseconds, epochNanoseconds }`, `undefined` for any other |
 
 The TypeScript's time is the two counts a `Date` and a `Temporal.Instant` are made from, a number
 and a `bigint`, under `Temporal`'s own property names: a `Date` cannot hold 100 nanoseconds, and
@@ -50,14 +52,6 @@ the oldest Node the port admits has no `Temporal`.
 
 The reason and the index are the same in every port, and the message is each port's own.
 [`answers.md`](answers.md) gives the rules that make them so.
-
-## What one port has
-
-| Question                                    | Port | Name                                                                      |
-| ------------------------------------------- | ---- | ------------------------------------------------------------------------- |
-| Its two 64-bit halves, and a UUID from them | Java | `uuid.mostSignificantBits()`, `leastSignificantBits()`, `Uuid.ofBits(…)`  |
-
-[`differences.md`](differences.md) says why.
 
 ## What no port has
 

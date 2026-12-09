@@ -15,8 +15,10 @@ The project is being set up. Nothing is released, and no port's implementation i
 
 The first version reads, writes and inspects a UUID, and makes none.
 
-- **The value is the library's own type**, with conversions to and from the platform's UUID type
-  where the platform has one.
+- **The value is the platform's own UUID type, where it has one that holds a UUID exactly**:
+  immutable, equal by value, with nothing lost or normalised. `java.util.UUID` is one. Where the
+  platform has none, as JavaScript has none, the port defines its own. The answers are the same
+  in every port, and the type is each port's.
 - **One text form is read**: the 36 characters of RFC 9562, groups of 8, 4, 4, 4 and 12
   hexadecimal digits separated by hyphens, the digits in either case. Braces, a `urn:uuid:`
   prefix and the 32 digits without hyphens are refused.

@@ -48,4 +48,5 @@ each port's own, is for reading, and may change.
 
 A UUID is ordered by its 16 octets as unsigned numbers, the first most significant, which is the
 order of its lower-case text. A platform's own UUID type may order otherwise: `java.util.UUID`
-compares its two halves as signed numbers.
+compares its two halves as signed numbers. A port whose value is such a type answers the order
+with a comparison of its own, and never with the type's natural order.

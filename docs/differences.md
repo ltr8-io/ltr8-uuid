@@ -12,14 +12,14 @@ None.
 
 ## Ones that change no answer
 
-- **The two 64-bit halves are the Java's alone.** `Uuid.mostSignificantBits()`,
-  `leastSignificantBits()` and `Uuid.ofBits(long, long)` are the companion of its conversion to
-  and from `java.util.UUID`, which holds a UUID that way. The question every port answers is the
-  16 octets, and how a port stores the value is its own choice.
-- **The value is a class in Java and text in TypeScript.** The TypeScript's `Uuid` is the
-  lower-case text under a branded type that only `parseUuid` and `uuidFromBytes` produce.
-  JavaScript's only immutable values with value equality are its primitives, so the value is
-  compared with `===`, is the key of a `Map` as it stands, and orders as a string in the order of
-  its octets. The Java's is a class with `equals`, `hashCode` and `compareTo`.
-- **The TypeScript converts to no platform type.** JavaScript has no UUID type: its
-  `crypto.randomUUID` answers text.
+- **The value is the JDK's type in Java and the port's own in TypeScript.** `java.util.UUID` is
+  immutable, equal by value and holds any 128 bits, so the Java answers with it and adds what it
+  lacks as the static members of `Uuids`. JavaScript has no UUID type: its `crypto.randomUUID`
+  answers text. The TypeScript's `Uuid` is the lower-case text under a branded type that only
+  `parseUuid` and `uuidFromBytes` produce, so it is compared with `===`, is the key of a `Map` as
+  it stands, and orders as a string in the order of its octets.
+- **The Java's order is a comparator and not the natural order.** `java.util.UUID.compareTo`
+  compares the two halves as signed numbers, and a library cannot change it. The order by the
+  octets is `Uuids.OCTET_ORDER`, which answers the question as every port does.
+- **The Java adds no member for the text or the version.** `UUID.toString()` and `UUID.version()`
+  answer both rightly, and a test of the port holds them to that.

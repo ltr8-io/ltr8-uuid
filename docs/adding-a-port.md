@@ -6,11 +6,14 @@ A port is the library in another language: the same questions, answered in that 
 
 1. **An issue here, labelled `new port`.**
 2. **What does the platform give?** List what the language's standard library already does with a
-   UUID: its own UUID type, which the port converts to and from and does not wrap, and where that
-   type reads text the RFC refuses or orders differently from the octets. The library makes no
-   UUID, so a port needs no clock, no random numbers and no hash. How the port stores the 128
-   bits is its own choice: the 16 octets are what every port answers. It is the port's first
-   design decision and goes in its `CLAUDE.md`.
+   UUID. Where it has a UUID type that is immutable, equal by value and holds any 128 bits with
+   nothing lost or normalised, that type is the port's value: the port parses strictly itself,
+   answers with the platform's type, and adds what the type lacks as functions over it. Where it
+   has none, or its type fails that test, the port defines its own. List also where the
+   platform's type reads text the RFC refuses or orders differently from the octets: the port
+   answers those questions itself. The library makes no UUID, so a port needs no clock, no
+   random numbers and no hash. It is the port's first design decision and goes in its
+   `CLAUDE.md`.
 3. **The names**, in the language's idiom, as a column of [`surface.md`](surface.md). The
    questions are fixed; a method, a function, a builder or a record is the language's choice.
 4. **What it will not have**, and why, as entries of [`differences.md`](differences.md).
