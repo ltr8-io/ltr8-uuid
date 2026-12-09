@@ -1,0 +1,70 @@
+# ltr8-uuid
+
+A UUID is the Universally Unique Identifier of
+[RFC 9562](https://www.rfc-editor.org/rfc/rfc9562): a value of 128 bits, written as 32 hexadecimal
+digits in five groups, whose version says how it was made.
+
+ltr8-uuid is one library for UUIDs in several languages, and every port answers alike. This
+repository is the project's hub, and holds what the ports share and none of them owns: the issues,
+the conformance suite and the versions, for every language. The documentation of the ltr8
+libraries is published at https://ltr8.io.
+
+The project is being set up. No port holds an implementation, and nothing is released. What the
+library answers is settled in the project's first issues.
+
+## The ports
+
+| Port       | Repository                                                              | Package              | Released | Minimum runtime               |
+| ---------- | ----------------------------------------------------------------------- | -------------------- | -------- | ----------------------------- |
+| Java       | [ltr8-uuid-java](https://github.com/ltr8-io/ltr8-uuid-java)             | `io.ltr8:ltr8-uuid`  | nothing  | Java 21                       |
+| TypeScript | [ltr8-uuid-typescript](https://github.com/ltr8-io/ltr8-uuid-typescript) | `@ltr8/uuid`         | nothing  | Node 24, or a current browser |
+
+This table is the record of what is released, and is changed with each release. Each port's
+README says how to install and use it.
+
+## Versions
+
+There is one project version, `X.Y.Z`. The same version means the same answers in every language,
+but for the differences [`docs/differences.md`](docs/differences.md) lists, and a conformance run
+that passed between the commits released. A release is cut across all ports together, and a port
+with nothing to change still releases that number. A prerelease is a port's own, spelled as its
+ecosystem spells one, and claims no alignment with the other ports. A new port joins at the
+current project version, once it passes the suite. The conformance suite at project version
+`X.Y.Z` is this repository at the tag `vX.Y.Z`.
+
+No project version is released. The first is 1.0.0.
+
+## Conformance
+
+The conformance suite is kept here, under [`conformance/`](conformance/README.md). It is what "the
+ports agree" means. It is not written yet: its README says what it is held to.
+
+## No port is the reference
+
+RFC 9562 is. A port is right where it answers as the RFC says, and two ports that disagree are
+settled by reading the RFC, never by which was written first or which is published. The suite
+finds the disagreement; it does not say who is wrong.
+
+## Reporting a problem
+
+A report about any port, or about the project, is filed at
+[ltr8-io/ltr8-uuid/issues](https://github.com/ltr8-io/ltr8-uuid/issues). The ports' own
+repositories take no issues.
+
+A useful report of a wrong answer holds the value, the question asked of it, what RFC 9562 says
+should happen, what each port you tried did, and the version of each with the runtime it ran on. A
+value on which two ports disagree is a report even when you cannot tell which one is wrong. A
+place where the documentation is wrong, or a proposal, is filed the same way.
+
+## Contributing
+
+The ports must answer alike, so a change is made by the project across every port at once, from an
+issue here. Pull requests from third parties are not accepted, in this repository or in any port:
+you contribute by filing an issue. [CONTRIBUTING.md](CONTRIBUTING.md) says what to file and what
+happens to it.
+
+## Licence
+
+Copyright (c) 2026, [Litterat Pty Ltd](https://litterat.io).
+
+Apache License 2.0; see [LICENSE](LICENSE).
