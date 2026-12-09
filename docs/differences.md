@@ -4,7 +4,7 @@ A difference between two ports is a defect in one of them unless it is listed he
 what differs, why, and whether it changes an answer: one that does has a rule in the conformance
 suite, named in the entry, so that the suite expects it and nothing else.
 
-No difference is listed. No port holds an implementation.
+One is listed. The Java's implementation is on a branch, and the TypeScript is not written.
 
 ## Ones that change an answer
 
@@ -12,4 +12,7 @@ None.
 
 ## Ones that change no answer
 
-None.
+- **The two 64-bit halves are the Java's alone.** `Uuid.mostSignificantBits()`,
+  `leastSignificantBits()` and `Uuid.ofBits(long, long)` are the companion of its conversion to
+  and from `java.util.UUID`, which holds a UUID that way. The question every port answers is the
+  16 octets.

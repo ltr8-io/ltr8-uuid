@@ -19,7 +19,6 @@ confirmed here when it is. The TypeScript is not written.
 | A UUID from its text, 8-4-4-4-12, in either case  | `Uuid.parse(text)`                                                        |            |
 | Its text, in lower case                           | `uuid.toString()`                                                         |            |
 | Its 16 octets, and a UUID from them               | `uuid.toBytes()`, `Uuid.ofBytes(octets)`                                  |            |
-| Its two 64-bit halves, and a UUID from them       | `uuid.mostSignificantBits()`, `leastSignificantBits()`, `Uuid.ofBits(…)`  |            |
 | To and from the platform's UUID type              | `uuid.toJavaUuid()`, `Uuid.fromJavaUuid(uuid)`                            |            |
 | The all-zero and the all-one UUIDs                | `Uuid.NIL`, `Uuid.MAX`                                                    |            |
 | Order by the octets as unsigned numbers; equality | `uuid.compareTo(other)`, `equals`, `hashCode`                             |            |
@@ -41,6 +40,17 @@ confirmed here when it is. The TypeScript is not written.
 | Why                                 | `exception.reason()` → `UuidSyntaxException.Reason`               |            |
 | The three reasons                   | `LENGTH`, `SEPARATOR`, `DIGIT`                                    |            |
 | Where, `-1` for a refusal of length | `exception.index()`                                               |            |
+
+The reason and the index are the same in every port, and the message is each port's own.
+[`answers.md`](answers.md) gives the rules that make them so.
+
+## What one port has
+
+| Question                                    | Port | Name                                                                      |
+| ------------------------------------------- | ---- | ------------------------------------------------------------------------- |
+| Its two 64-bit halves, and a UUID from them | Java | `uuid.mostSignificantBits()`, `leastSignificantBits()`, `Uuid.ofBits(…)`  |
+
+[`differences.md`](differences.md) says why.
 
 ## What no port has
 
