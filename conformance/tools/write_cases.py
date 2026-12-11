@@ -74,7 +74,7 @@ def facts(most: int, least: int) -> dict:
     """The accepted value of the UUID of these halves: Python's ``uuid`` for the variant, the version
     and the version 1 time, the RFC's layouts for versions 6 and 7."""
     u = uuid.UUID(int=most << 64 | least)
-    value = {"most": f"{most:016x}", "least": f"{least:016x}", "variant": VARIANTS[u.variant]}
+    value = {"octets": u.bytes.hex(), "variant": VARIANTS[u.variant]}
     if u.version is not None:
         value["version"] = u.version
     field = None
@@ -88,16 +88,25 @@ def facts(most: int, least: int) -> dict:
         field = most >> 16
     if field is not None:
         value["timestamp"] = str(field)
+        offset = int((UNIX - GREGORIAN).total_seconds())
         if u.version == 7:
-            seconds, millis = divmod(field, 1000)
-            nanos = millis * 1_000_000
+            nanos = field * 1_000_000
             value["unix_millis"] = field
         else:
-            seconds, rest = divmod(field, 10_000_000)
-            nanos = rest * 100
-            seconds -= int((UNIX - GREGORIAN).total_seconds())
-            value["unix_millis"] = field // 10_000 - int((UNIX - GREGORIAN).total_seconds()) * 1000
-        value["instant"] = {"seconds": seconds, "nanos": nanos}
+            nanos = (field - offset * 10_000_000) * 100
+            value["unix_millis"] = field // 10_000 - offset * 1000
+        assert value["unix_millis"] == nanos // 1_000_000
+        # The instant again by datetime, to the microsecond it holds, from the field's own epoch,
+        # where the time falls within datetime's years.
+        epoch = UNIX if u.version == 7 else GREGORIAN
+        micros = field * 1000 if u.version == 7 else field // 10
+        try:
+            again = epoch + datetime.timedelta(microseconds=micros)
+        except OverflowError:
+            again = None
+        if again is not None:
+            assert again == UNIX + datetime.timedelta(microseconds=nanos // 1000)
+        value["instant"] = str(nanos)
     return value
 
 
@@ -172,7 +181,7 @@ class Writer:
 
     def write(self, cases, family: str, group: str, most: int, least: int):
         cases.append({"id": self.next_id(family, group), "format": "uuid",
-                      "value": {"least": f"{least:016x}", "most": f"{most:016x}"},
+                      "value": {"octets": f"{most:016x}{least:016x}"},
                       "written": text_of(most, least)})  # fmt: skip
 
 
@@ -186,14 +195,16 @@ def constraint(options: dict, value: dict) -> str | None:
 
 
 def builds(options: dict) -> bool:
+    if any(options.get(name) == [] for name in ("variants", "versions")):
+        return False
     versions = options.get("versions", [])
     if any(not 0 <= v <= 15 for v in versions):
         return False
     return not (versions and "variants" in options and "IETF" not in options["variants"])
 
 
-# Ids of cases a port and the suite disagree on, each with what each side answers. Empty: the Java
-# module answers every case as the suite states it.
+# Ids of cases a port and the suite disagree on, each with what each side answers. Empty: no port
+# disputes a case.
 DISPUTES: dict[str, str] = {}
 
 
@@ -250,8 +261,8 @@ def rfc_examples(w: Writer) -> None:
     )
     # Appendix A.1, A.5 and A.6 give the time 2022-02-22T19:22:22Z.
     for case in cases[1:6:4] + cases[6:7]:
-        instant = case["accepted"]["instant"]
-        assert UNIX + datetime.timedelta(seconds=instant["seconds"]) == datetime.datetime(
+        instant = int(case["accepted"]["instant"])
+        assert UNIX + datetime.timedelta(microseconds=instant // 1000) == datetime.datetime(
             2022, 2, 22, 19, 22, 22, tzinfo=datetime.UTC), case  # fmt: skip
 
 
@@ -512,7 +523,10 @@ def options(w: Writer) -> None:
     for opts in [{"versions": [16]}, {"versions": [-1]}, {"versions": [4, 16]}, {"versions": [9007199254740991]},
                  {"versions": [-9007199254740991]}, {"variants": ["NCS_COMPATIBLE"], "versions": [4]},
                  {"variants": ["MICROSOFT_COMPATIBLE", "RESERVED_FUTURE"], "versions": [0]},
-                 {"variants": ["NCS_COMPATIBLE"], "versions": [16]}]:  # fmt: skip
+                 {"variants": ["NCS_COMPATIBLE"], "versions": [16]},
+                 # A list that admits is the set it holds: empty, it admits nothing.
+                 {"variants": []}, {"versions": []}, {"variants": [], "versions": [4]},
+                 {"variants": ["IETF"], "versions": []}]:  # fmt: skip
         assert not builds(opts)
         cases.append(
             {
@@ -527,8 +541,8 @@ def options(w: Writer) -> None:
 def writes(w: Writer) -> None:
     cases = w.family(
         "writes",
-        "Halves written as RFC 9562's form in lower case, the sign bit of each set"
-        " and clear, the text written by Python's uuid.",
+        "UUIDs given as their 16 octets written as RFC 9562's form in lower case, the high"
+        " bit of the first and the ninth octet each set and clear, the text written by Python's uuid.",
     )
     halves = [0, 1, 2**63 - 1, 2**63, 2**64 - 1, 0x0123456789ABCDEF, 0xFEDCBA9876543210, 0x8000000000000001]  # fmt: skip
     for most in halves:
@@ -539,8 +553,8 @@ def writes(w: Writer) -> None:
 def module_tables(w: Writer) -> None:
     cases = w.family(
         "module-tables",
-        "The refusals and reads the Java module's ParseTest, VersionTest and"
-        " TimestampTest state, each answered here by the form and Python's uuid.",
+        "The refusals and reads first stated as one port's test tables, of which no port is the"
+        " reference, each answered here by the form and Python's uuid.",
     )
     for text in ["", "f81d4fae", "f81d4fae-7dec-11d0-a765-00a0c91e6bf", VALID + "0", VALID + "-", VALID + " ",
                  VALID + "\n", "f81d4fae-", "f81d4fae7dec-11d0-a765-00a0c91e6bf6", "f81d4fae-7dec11d0-a765-00a0c91e6bf6",
