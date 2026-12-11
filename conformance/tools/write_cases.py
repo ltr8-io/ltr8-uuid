@@ -124,7 +124,9 @@ class Writer:
         self.counters[key] = self.counters.get(key, 0) + 1
         return f"{key}.{self.counters[key]}"
 
-    def read(self, cases, family: str, group: str, text=None, octets: bytes | None = None, options=None):
+    def read(
+        self, cases, family: str, group: str, text=None, octets: bytes | None = None, options=None
+    ):
         if octets is not None:
             units = list(octets)
             verdict = None
@@ -220,8 +222,11 @@ def families() -> tuple[list[lc.Family], list[lc.Family]]:
 
 
 def rfc_examples(w: Writer) -> None:
-    cases = w.family("rfc-examples", "RFC 9562's examples and test vectors, the Nil and the Max UUIDs,"
-                     " each read to its value, variant, version and time.")
+    cases = w.family(
+        "rfc-examples",
+        "RFC 9562's examples and test vectors, the Nil and the Max UUIDs,"
+        " each read to its value, variant, version and time.",
+    )
     # Section 4's example, Appendix A's test vectors for versions 1, 3, 4, 5, 6 and 7, Appendix B's
     # two of version 8, and sections 5.9 and 5.10's Nil and Max.
     for text in ["f81d4fae-7dec-11d0-a765-00a0c91e6bf6", "C232AB00-9414-11EC-B3C8-9F6BDECED846",
@@ -231,12 +236,18 @@ def rfc_examples(w: Writer) -> None:
                  "5c146b14-3c52-8afd-938a-375d0df1fbf6", "00000000-0000-0000-0000-000000000000",
                  "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF", "ffffffff-ffff-ffff-ffff-ffffffffffff",
                  "6ba7b810-9dad-11d1-80b4-00c04fd430c8", "6ba7b811-9dad-11d1-80b4-00c04fd430c8",
-                 "6ba7b812-9dad-11d1-80b4-00c04fd430c8", "6ba7b814-9dad-11d1-80b4-00c04fd430c8"]:
+                 "6ba7b812-9dad-11d1-80b4-00c04fd430c8", "6ba7b814-9dad-11d1-80b4-00c04fd430c8"]:  # fmt: skip
         w.read(cases, "rfc-examples", "text", text)
     # The vectors' own derivations, held here to Python's uuid: versions 3 and 5 of the name
     # "www.example.com" in the DNS namespace (Appendix A.2 and A.4).
-    assert str(uuid.uuid3(uuid.NAMESPACE_DNS, "www.example.com")) == "5df41881-3aed-3515-88a7-2f4a814cf09e"
-    assert str(uuid.uuid5(uuid.NAMESPACE_DNS, "www.example.com")) == "2ed6657d-e927-568b-95e1-2665a8aea6a2"
+    assert (
+        str(uuid.uuid3(uuid.NAMESPACE_DNS, "www.example.com"))
+        == "5df41881-3aed-3515-88a7-2f4a814cf09e"
+    )
+    assert (
+        str(uuid.uuid5(uuid.NAMESPACE_DNS, "www.example.com"))
+        == "2ed6657d-e927-568b-95e1-2665a8aea6a2"
+    )
     # Appendix A.1, A.5 and A.6 give the time 2022-02-22T19:22:22Z.
     for case in cases[1:6:4] + cases[6:7]:
         instant = case["accepted"]["instant"]
@@ -245,12 +256,15 @@ def rfc_examples(w: Writer) -> None:
 
 
 def grammar(w: Writer) -> None:
-    cases = w.family("grammar", "Each of the 36 places of the form given a character it does not take:"
-                     " a digit's place a hyphen and characters next to the digits' ranges, a hyphen's"
-                     " place a digit and other punctuation.")
+    cases = w.family(
+        "grammar",
+        "Each of the 36 places of the form given a character it does not take:"
+        " a digit's place a hyphen and characters next to the digits' ranges, a hyphen's"
+        " place a digit and other punctuation.",
+    )
     for at in range(LENGTH):
         if at in SEPARATORS:
-            wrong = ["0", "a", "F", "_", " ", "‐", "−", "+", "."]
+            wrong = ["0", "a", "F", "_", " ", "\u2010", "\u2212", "+", "."]
         else:
             wrong = ["-", "g", "G", "/", ":", "@", "`", "[", "{", " ", "x", "\x00", "\x7f"]
         for c in wrong:
@@ -258,8 +272,11 @@ def grammar(w: Writer) -> None:
 
 
 def cases_of_digits(w: Writer) -> None:
-    cases = w.family("digit-case", "Every hexadecimal digit in each group, in lower case, upper case"
-                     " and mixed, read to the same value and written in lower case.")
+    cases = w.family(
+        "digit-case",
+        "Every hexadecimal digit in each group, in lower case, upper case"
+        " and mixed, read to the same value and written in lower case.",
+    )
     for d in "0123456789abcdef":
         for group in range(5):
             chars = list(VALID)
@@ -272,13 +289,16 @@ def cases_of_digits(w: Writer) -> None:
                 w.read(cases, "digit-case", "upper", text.upper())
     for text in ["F81D4FAE-7DEC-11D0-A765-00A0C91E6BF6", "F81d4FAE-7dEc-11D0-a765-00A0c91E6bF6",
                  "01234567-89AB-CDEF-ABCD-EF0123456789", "01234567-89ab-cdef-abcd-ef0123456789",
-                 "aBcDeFaB-cDeF-aBcD-eFaB-cDeFaBcDeFaB"]:
+                 "aBcDeFaB-cDeF-aBcD-eFaB-cDeFaBcDeFaB"]:  # fmt: skip
         w.read(cases, "digit-case", "mixed", text)
 
 
 def lengths(w: Writer) -> None:
-    cases = w.family("lengths", "Every prefix of a UUID, refused at its end, and texts longer than 36"
-                     " characters, refused at the 37th whatever follows.")
+    cases = w.family(
+        "lengths",
+        "Every prefix of a UUID, refused at its end, and texts longer than 36"
+        " characters, refused at the 37th whatever follows.",
+    )
     for n in range(LENGTH):
         w.read(cases, "lengths", "short", VALID[:n])
     for tail in ["0", "-", " ", "\n", "é", "\U0001f600", "00", VALID, "}", "\x00"]:
@@ -287,8 +307,11 @@ def lengths(w: Writer) -> None:
 
 
 def first_fault(w: Writer) -> None:
-    cases = w.family("first-fault", "Texts with more than one fault, the characters judged from the first"
-                     " before the length, as docs/answers.md rules: forms other software writes among them.")
+    cases = w.family(
+        "first-fault",
+        "Texts with more than one fault, the characters judged from the first"
+        " before the length, as docs/answers.md rules: forms other software writes among them.",
+    )
     for text in ["1-2-3-4-5", "{" + VALID + "}", "urn:uuid:" + VALID, "URN:UUID:" + VALID,
                  "f81d4fae7dec11d0a76500a0c91e6bf6", " " + VALID, VALID + " ", "\t" + VALID,
                  "0x1d4fae-7dec-11d0-a765-00a0c91e6bf6", "(" + VALID + ")", "f81d4fa", "f81d4fae-7",
@@ -298,13 +321,16 @@ def first_fault(w: Writer) -> None:
                  "f81d4fae_7dec_11d0_a765_00a0c91e6bf6", "f81d4fae-7dec-11d0-a765-00a0c91e6bf",
                  "-" * 36, "0" * 36, "g" * 37, "", "-", "f81d4fae-7dec-11d0-a765", "f81d-4fae-7dec-11d0-a765-00a0c91e6bf",
                  "f81d4fae:7dec:11d0:a765:00a0c91e6bf6", "f81d4fae 7dec 11d0 a765 00a0c91e6bf6",
-                 "f81d4fae-7dec-11d0-a765-00a0-c91e6bf6", "F81D4FAE-7DEC-11D0-A765-00A0C91E6BFG"]:
+                 "f81d4fae-7dec-11d0-a765-00a0-c91e6bf6", "F81D4FAE-7DEC-11D0-A765-00A0C91E6BFG"]:  # fmt: skip
         w.read(cases, "first-fault", "text", text)
 
 
 def beyond_ascii(w: Writer) -> None:
-    cases = w.family("beyond-ascii", "Characters beyond ASCII in a digit's place and a hyphen's: digits and"
-                     " hyphens of other scripts, and characters beyond the Basic Multilingual Plane.")
+    cases = w.family(
+        "beyond-ascii",
+        "Characters beyond ASCII in a digit's place and a hyphen's: digits and"
+        " hyphens of other scripts, and characters beyond the Basic Multilingual Plane.",
+    )
     others = [0xFF11, 0x0661, 0xFF41, 0x00B9, 0x1D7CF, 0x2010, 0x2011, 0x2212, 0xFE63, 0xFF0D, 0x00E9,
               0x00A0, 0xFEFF, 0x1F600, 0x10FFFF]  # fmt: skip
     for c in others:
@@ -312,7 +338,7 @@ def beyond_ascii(w: Writer) -> None:
             w.read(cases, "beyond-ascii", f"at-{at}", VALID[:at] + chr(c) + VALID[at + 1 :])
         w.read(cases, "beyond-ascii", "before", chr(c) + VALID)
     for text in ["f81d4fae-7dec-11d0-a765-00a0c91e6b\U0001d7cf", "f81d4fae-7dec-11d0-a765-00a0c91e6\U0001d7cf",
-                 "f81d4fae-7dec-11d0-a765-00a0c91e6bf١", "f81d4fae-7dec-11d0-ａ765-00a0c91e6bf6"]:
+                 "f81d4fae-7dec-11d0-a765-00a0c91e6bf\u0661", "f81d4fae-7dec-11d0-\uff41765-00a0c91e6bf6"]:  # fmt: skip
         w.read(cases, "beyond-ascii", "module", text)
     # A lone surrogate where a digit belongs, which a port whose strings cannot hold one skips.
     for at in (0, 35):
@@ -322,12 +348,15 @@ def beyond_ascii(w: Writer) -> None:
 
 
 def octets(w: Writer) -> None:
-    cases = w.family("octets", "Octets that are no UTF-8 of a text, read as a UUID's text: an octet beyond"
-                     " ASCII is never a digit nor a hyphen, wherever it stands.")
+    cases = w.family(
+        "octets",
+        "Octets that are no UTF-8 of a text, read as a UUID's text: an octet beyond"
+        " ASCII is never a digit nor a hyphen, wherever it stands.",
+    )
     base = VALID.encode("ascii")
     for bad in [b"\xff", b"\x80", b"\xc0\xad", b"\xc0\xb0", b"\xe2\x80", b"\xed\xa0\x80", b"\xf8"]:
         for at in (0, 8, 19, 35):
-            data = base[:at] + bad + base[at + len(bad):]
+            data = base[:at] + bad + base[at + len(bad) :]
             if len(data) > LENGTH:
                 data = base[:at] + bad
             w.read(cases, "octets", f"at-{at}", octets=data)
@@ -336,52 +365,87 @@ def octets(w: Writer) -> None:
 
 
 def variants(w: Writer) -> None:
-    cases = w.family("variants", "The variant of each first digit of the fourth group from 1 to f, as RFC"
-                     " 9562 section 4.1's Table 1 gives it, and the version only where the variant is the"
-                     " RFC's own.")
+    cases = w.family(
+        "variants",
+        "The variant of each first digit of the fourth group from 1 to f, as RFC"
+        " 9562 section 4.1's Table 1 gives it, and the version only where the variant is the"
+        " RFC's own.",
+    )
     for digit in "123456789abcdef":
         for version in "0147f":
-            w.read(cases, "variants", f"digit-{digit}", f"01234567-89ab-{version}def-{digit}123-456789abcdef")
+            w.read(
+                cases,
+                "variants",
+                f"digit-{digit}",
+                f"01234567-89ab-{version}def-{digit}123-456789abcdef",
+            )
 
 
 def versions(w: Writer) -> None:
-    cases = w.family("versions", "Each version RFC 9562 section 4.2 defines, 1 to 8, in each of the four"
-                     " digits of the variant it defines.")
+    cases = w.family(
+        "versions",
+        "Each version RFC 9562 section 4.2 defines, 1 to 8, in each of the four"
+        " digits of the variant it defines.",
+    )
     for version in "12345678":
         for digit in "89abAB":
-            w.read(cases, "versions", f"v{version}", f"01234567-89ab-{version}def-{digit}123-456789abcdef")
+            w.read(
+                cases,
+                "versions",
+                f"v{version}",
+                f"01234567-89ab-{version}def-{digit}123-456789abcdef",
+            )
 
 
 def rfc_contradictions(w: Writer) -> None:
-    cases = w.family("choice-rfc-contradictions", "Where RFC 9562 contradicts itself and docs/answers.md"
-                     " rules: the variant of a first digit 0, and the order of version 1's time fields.")
+    cases = w.family(
+        "choice-rfc-contradictions",
+        "Where RFC 9562 contradicts itself and docs/answers.md"
+        " rules: the variant of a first digit 0, and the order of version 1's time fields.",
+    )
     for text in ["00000000-0000-0000-0000-000000000000", "00000000-0000-4000-0000-000000000000",
                  "01234567-89ab-4def-0123-456789abcdef", "ffffffff-ffff-1fff-0fff-ffffffffffff",
-                 "00000000-0000-1000-0000-000000000000"]:
+                 "00000000-0000-1000-0000-000000000000"]:  # fmt: skip
         w.read(cases, "choice-rfc-contradictions", "variant-of-zero", text)
     # Version 1: time_low is the lowest 32 bits, time_mid the next 16, time_high the highest 12, as
     # Appendix A.1's vector has them and section 5.1's prose does not.
     for text in ["00000001-0000-1000-8000-000000000000", "80000000-0000-1000-8000-000000000000",
                  "00000000-0001-1000-8000-000000000000", "00000000-8000-1000-8000-000000000000",
                  "00000000-0000-1001-8000-000000000000", "00000000-0000-1800-8000-000000000000",
-                 "c232ab00-9414-11ec-b3c8-9f6bdeced846"]:
+                 "c232ab00-9414-11ec-b3c8-9f6bdeced846"]:  # fmt: skip
         w.read(cases, "choice-rfc-contradictions", "version-1-fields", text)
 
 
 def choice_versions(w: Writer) -> None:
-    cases = w.family("choice-versions", "The version answered as it is in RFC 9562's variant, 0 and 9 to 15"
-                     " among them, and no version for any other variant, as docs/answers.md rules.")
+    cases = w.family(
+        "choice-versions",
+        "The version answered as it is in RFC 9562's variant, 0 and 9 to 15"
+        " among them, and no version for any other variant, as docs/answers.md rules.",
+    )
     for version in "09abcdefABCDEF":
-        w.read(cases, "choice-versions", f"v{version.lower()}", f"01234567-89ab-{version}def-8123-456789abcdef")
+        w.read(
+            cases,
+            "choice-versions",
+            f"v{version.lower()}",
+            f"01234567-89ab-{version}def-8123-456789abcdef",
+        )
     for digit in "07cdef":
         for version in "1467":
-            w.read(cases, "choice-versions", "other-variant", f"01234567-89ab-{version}def-{digit}123-456789abcdef")
+            w.read(
+                cases,
+                "choice-versions",
+                "other-variant",
+                f"01234567-89ab-{version}def-{digit}123-456789abcdef",
+            )
 
 
 def times(w: Writer) -> None:
-    cases = w.family("times", "The time of versions 1, 6 and 7 at each end of its field and at each bit"
-                     " boundary, by the layouts of RFC 9562 sections 5.1, 5.6 and 5.7; no time for the"
-                     " other versions.")
+    cases = w.family(
+        "times",
+        "The time of versions 1, 6 and 7 at each end of its field and at each bit"
+        " boundary, by the layouts of RFC 9562 sections 5.1, 5.6 and 5.7; no time for the"
+        " other versions.",
+    )
     for text in ["00000000-0000-1000-8000-000000000000", "00000000-0000-6000-8000-000000000000",
                  "00000000-0000-7000-8000-000000000000", "ffffffff-ffff-1fff-bfff-ffffffffffff",
                  "ffffffff-ffff-6fff-bfff-ffffffffffff", "ffffffff-ffff-7fff-bfff-ffffffffffff",
@@ -394,7 +458,7 @@ def times(w: Writer) -> None:
                  "00000001-0000-6000-8000-000000000000", "80000000-0000-6000-8000-000000000000",
                  "00000000-0001-7000-8000-000000000000", "00000001-0000-7000-8000-000000000000",
                  "80000000-0000-7000-8000-000000000000", "00000000-0000-1000-bfff-ffffffffffff",
-                 "00000000-0000-6000-bfff-ffffffffffff"]:
+                 "00000000-0000-6000-bfff-ffffffffffff"]:  # fmt: skip
         w.read(cases, "times", "edge", text)
     for version in "234580":
         w.read(cases, "times", "none", f"01234567-89ab-{version}def-8123-456789abcdef")
@@ -407,31 +471,37 @@ def times(w: Writer) -> None:
 
 
 def choice_times(w: Writer) -> None:
-    cases = w.family("choice-times", "Times read as the library chooses where RFC 9562 leaves it open:"
-                     " version 7 to the millisecond whatever its rand_a holds, and the milliseconds of"
-                     " versions 1 and 6 rounded toward the past, before 1970 among them.")
+    cases = w.family(
+        "choice-times",
+        "Times read as the library chooses where RFC 9562 leaves it open:"
+        " version 7 to the millisecond whatever its rand_a holds, and the milliseconds of"
+        " versions 1 and 6 rounded toward the past, before 1970 among them.",
+    )
     for rand_a in ["000", "001", "800", "fff"]:
         w.read(cases, "choice-times", "v7-rand-a", f"017f22e2-79b0-7{rand_a}-98c4-dc0c0c07398f")
     for text in ["00000000-0000-1000-8000-000000000000", "00000001-0000-1000-8000-000000000000",
                  "00002711-0000-1000-8000-000000000000", "13813fff-1dd2-11b2-8000-000000000000",
                  "13814001-1dd2-11b2-8000-000000000000", "13811fff-1dd2-11b2-8000-000000000000",
-                 "1b21dd21-3813-6fff-8000-000000000000", "1b21dd21-3814-6001-8000-000000000000"]:
+                 "1b21dd21-3813-6fff-8000-000000000000", "1b21dd21-3814-6001-8000-000000000000"]:  # fmt: skip
         w.read(cases, "choice-times", "floor", text)
 
 
 def options(w: Writer) -> None:
-    cases = w.family("options", "The options variants and versions, alone and together, against a UUID of"
-                     " each variant and of several versions, and the options that build no parser.")
+    cases = w.family(
+        "options",
+        "The options variants and versions, alone and together, against a UUID of"
+        " each variant and of several versions, and the options that build no parser.",
+    )
     texts = ["017f22e2-79b0-7cc3-98c4-dc0c0c07398f", "919108f7-52d1-4320-9bac-f847db4148a8",
              "c232ab00-9414-11ec-b3c8-9f6bdeced846", "00000000-0000-0000-0000-000000000000",
              "ffffffff-ffff-ffff-ffff-ffffffffffff", "01234567-89ab-4def-c123-456789abcdef",
-             "01234567-89ab-0def-a123-456789abcdef", "01234567-89ab-fdef-b123-456789abcdef"]
+             "01234567-89ab-0def-a123-456789abcdef", "01234567-89ab-fdef-b123-456789abcdef"]  # fmt: skip
     sets = [{"variants": ["IETF"]}, {"variants": ["NCS_COMPATIBLE"]},
             {"variants": ["MICROSOFT_COMPATIBLE", "RESERVED_FUTURE"]}, {"variants": list(VARIANT_NAMES)},
             {"versions": [7]}, {"versions": [4, 7]}, {"versions": [0]}, {"versions": [15]},
             {"versions": list(range(16))}, {"variants": ["IETF"], "versions": [4]},
             {"variants": ["IETF", "NCS_COMPATIBLE"], "versions": [1]},
-            {"variants": ["NCS_COMPATIBLE", "IETF"], "versions": [7]}]
+            {"variants": ["NCS_COMPATIBLE", "IETF"], "versions": [7]}]  # fmt: skip
     for opts in sets:
         for text in texts:
             w.read(cases, "options", "admits", text, options=opts)
@@ -442,39 +512,54 @@ def options(w: Writer) -> None:
     for opts in [{"versions": [16]}, {"versions": [-1]}, {"versions": [4, 16]}, {"versions": [9007199254740991]},
                  {"versions": [-9007199254740991]}, {"variants": ["NCS_COMPATIBLE"], "versions": [4]},
                  {"variants": ["MICROSOFT_COMPATIBLE", "RESERVED_FUTURE"], "versions": [0]},
-                 {"variants": ["NCS_COMPATIBLE"], "versions": [16]}]:
+                 {"variants": ["NCS_COMPATIBLE"], "versions": [16]}]:  # fmt: skip
         assert not builds(opts)
-        cases.append({"id": w.next_id("options", "refused"), "format": "uuid", "options": opts,
-                      "refused": {"options": True}})
+        cases.append(
+            {
+                "id": w.next_id("options", "refused"),
+                "format": "uuid",
+                "options": opts,
+                "refused": {"options": True},
+            }
+        )
 
 
 def writes(w: Writer) -> None:
-    cases = w.family("writes", "Halves written as RFC 9562's form in lower case, the sign bit of each set"
-                     " and clear, the text written by Python's uuid.")
-    halves = [0, 1, 2**63 - 1, 2**63, 2**64 - 1, 0x0123456789ABCDEF, 0xFEDCBA9876543210, 0x8000000000000001]
+    cases = w.family(
+        "writes",
+        "Halves written as RFC 9562's form in lower case, the sign bit of each set"
+        " and clear, the text written by Python's uuid.",
+    )
+    halves = [0, 1, 2**63 - 1, 2**63, 2**64 - 1, 0x0123456789ABCDEF, 0xFEDCBA9876543210, 0x8000000000000001]  # fmt: skip
     for most in halves:
         for least in halves[::2]:
             w.write(cases, "writes", "halves", most, least)
 
 
 def module_tables(w: Writer) -> None:
-    cases = w.family("module-tables", "The refusals and reads the Java module's ParseTest, VersionTest and"
-                     " TimestampTest state, each answered here by the form and Python's uuid.")
+    cases = w.family(
+        "module-tables",
+        "The refusals and reads the Java module's ParseTest, VersionTest and"
+        " TimestampTest state, each answered here by the form and Python's uuid.",
+    )
     for text in ["", "f81d4fae", "f81d4fae-7dec-11d0-a765-00a0c91e6bf", VALID + "0", VALID + "-", VALID + " ",
                  VALID + "\n", "f81d4fae-", "f81d4fae7dec-11d0-a765-00a0c91e6bf6", "f81d4fae-7dec11d0-a765-00a0c91e6bf6",
                  "f81d4fae-7dec-11d0a765-00a0c91e6bf6", "f81d4fae-7dec-11d0-a76500a0c91e6bf6",
-                 "f81d4fae‐7dec-11d0-a765-00a0c91e6bf6", "g81d4fae-7dec-11d0-a765-00a0c91e6bf6",
+                 "f81d4fae\u20107dec-11d0-a765-00a0c91e6bf6", "g81d4fae-7dec-11d0-a765-00a0c91e6bf6",
                  "f81d4fae-7dec-11d0-a765-00a0c91e6bfG", "f81d4fae-7dec-11d0-a765-00a0c91e6bf+",
-                 "１" + VALID[1:], "\x00" + VALID[1:], "01234567-89ab-cdef-0123-456789abcdef",
+                 "\uff11" + VALID[1:], "\x00" + VALID[1:], "01234567-89ab-cdef-0123-456789abcdef",
                  "00000000-0000-4000-8000-000000000000", "00000000-0000-4000-9000-000000000000",
                  "00000000-0000-4000-A000-000000000000", "00000000-0000-4000-B000-000000000000",
-                 "00000000-0000-7fff-bfff-ffffffffffff"]:
+                 "00000000-0000-7fff-bfff-ffffffffffff"]:  # fmt: skip
         w.read(cases, "module-tables", "text", text)
 
 
 def sampled(w: Writer) -> None:
-    cases = w.family("sampled", "UUIDs of random bits written in random case, and each with one character"
-                     " replaced, removed or added at random, seeded so that every run draws the same.")
+    cases = w.family(
+        "sampled",
+        "UUIDs of random bits written in random case, and each with one character"
+        " replaced, removed or added at random, seeded so that every run draws the same.",
+    )
     rng = random.Random(4122)
     alphabet = "0123456789abcdefABCDEF-gG {}xé"
     for _ in range(200):
