@@ -24,6 +24,9 @@ The first version reads, writes and inspects a UUID, and makes none.
   hexadecimal digits separated by hyphens, the digits in either case. Braces, a `urn:uuid:`
   prefix and the 32 digits without hyphens are refused.
 - **It is written back** in that form, and converted to and from its 16 octets.
+- **A parser may admit some variants and versions alone**, and refuses a UUID of another, naming
+  the option that refuses it. A list of variants or versions admits what it holds, so an empty one
+  admits nothing and makes no parser.
 - **It is inspected**: its variant, its version where the variant is the one RFC 9562 defines,
   and the time a version 1, 6 or 7 carries.
 - **No UUID is generated**, of any version: the library has no clock, no source of randomness and
@@ -58,7 +61,8 @@ No project version is released. The first is 1.0.0.
 ## Conformance
 
 The conformance suite is kept here, under [`conformance/`](conformance/README.md). It is what "the
-ports agree" means. It is not written yet: its README says what it is held to.
+ports agree" means. Its stated cases are written, in [`conformance/cases/`](conformance/cases/),
+with the contract a port's reader is held to; the comparison of ports is not written yet.
 
 ## No port is the reference
 

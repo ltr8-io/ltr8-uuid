@@ -4,16 +4,21 @@ A difference between two ports is a defect in one of them unless it is listed he
 what differs, why, and whether it changes an answer: one that does has a rule in the conformance
 suite, named in the entry, so that the suite expects it and nothing else.
 
-Four are listed, one of which changes an answer.
+Three are listed, and none changes an answer.
+
+## Capability declarations
+
+A port declares each capability of the suite it lacks, and its reader skips the cases that mark
+it (`conformance/cases/README.md`, The capabilities).
+
+| Port       | Declares it lacks |
+| ---------- | ----------------- |
+| Java       | none              |
+| TypeScript | none              |
 
 ## Ones that change an answer
 
-- **The Java port's constraint refusal names one refusal for a variant.** Its constraint is
-  `VARIANT` for a UUID of a variant the `variants` option does not list, and for one of another
-  variant than `IETF` where the `versions` option is set; `VERSION` for a version `versions` does
-  not list. The suite names the option, and its reader tells the two refusals of a variant apart
-  by the options, as the rule for one refusal of a variant says, in
-  [`conformance/cases/README.md`](../conformance/cases/README.md), The options.
+None.
 
 ## Ones that change no answer
 

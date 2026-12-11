@@ -15,7 +15,8 @@ website's source. The manager does not edit the website: what the website should
 here.
 
 The project is being set up. The Java's implementation is merged in its repository and the
-TypeScript's is not, the conformance suite is not written, and nothing is released.
+TypeScript's is not, the conformance suite's stated cases are written and the comparison of ports
+is not, and nothing is released.
 
 The owner has ruled on what the first version answers, and `README.md` states it: the
 platform's own UUID type where it has one, the one text form of RFC 9562, the 16 octets, the

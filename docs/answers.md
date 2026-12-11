@@ -54,6 +54,12 @@ each port's own, is for reading, and may change.
 - It is read as UTC. Versions 1 and 6 count 100-nanosecond intervals from 1582-10-15T00:00:00Z,
   and version 7 counts milliseconds from 1970-01-01T00:00:00Z. Version 7 is read to the
   millisecond: a finer fraction its maker may have put in the bits after the version is not read.
+- The time is answered three ways: the field as the RFC lays it out, in its own unit; the time
+  exactly; and the time in whole milliseconds from 1970-01-01T00:00:00Z. Versions 1 and 6 count
+  in units of 100 nanoseconds, finer than a millisecond, so their milliseconds are rounded toward
+  the past: down for a time after 1970 and away from zero for one before it, so that a time and
+  its milliseconds fall in the same millisecond. The RFC does not speak of milliseconds for them;
+  this is the library's choice, and `choice-times` holds it.
 
 ## The order
 

@@ -1,4 +1,4 @@
-{"family": "module-tables", "about": "The refusals and reads the Java module's ParseTest, VersionTest and TimestampTest state, each answered here by the form and Python's uuid.", "cases": [
+{"family": "module-tables", "about": "The refusals and reads first stated as one port's test tables, of which no port is the reference, each answered here by the form and Python's uuid.", "cases": [
 {"id": "module-tables.text.1", "format": "uuid", "input": "", "refused": {"reason": "LENGTH", "index": 0}},
 {"id": "module-tables.text.2", "format": "uuid", "input": "f81d4fae", "refused": {"reason": "LENGTH", "index": 8}},
 {"id": "module-tables.text.3", "format": "uuid", "input": "f81d4fae-7dec-11d0-a765-00a0c91e6bf", "refused": {"reason": "LENGTH", "index": 35}},
@@ -17,10 +17,10 @@
 {"id": "module-tables.text.16", "format": "uuid", "input": "f81d4fae-7dec-11d0-a765-00a0c91e6bf+", "refused": {"reason": "DIGIT", "index": 35}},
 {"id": "module-tables.text.17", "format": "uuid", "input": "\uff1181d4fae-7dec-11d0-a765-00a0c91e6bf6", "refused": {"reason": "DIGIT", "index": 0}},
 {"id": "module-tables.text.18", "format": "uuid", "input": "\u000081d4fae-7dec-11d0-a765-00a0c91e6bf6", "refused": {"reason": "DIGIT", "index": 0}},
-{"id": "module-tables.text.19", "format": "uuid", "input": "01234567-89ab-cdef-0123-456789abcdef", "accepted": {"least": "0123456789abcdef", "most": "0123456789abcdef", "variant": "NCS_COMPATIBLE"}, "written": "01234567-89ab-cdef-0123-456789abcdef"},
-{"id": "module-tables.text.20", "format": "uuid", "input": "00000000-0000-4000-8000-000000000000", "accepted": {"least": "8000000000000000", "most": "0000000000004000", "variant": "IETF", "version": 4}, "written": "00000000-0000-4000-8000-000000000000"},
-{"id": "module-tables.text.21", "format": "uuid", "input": "00000000-0000-4000-9000-000000000000", "accepted": {"least": "9000000000000000", "most": "0000000000004000", "variant": "IETF", "version": 4}, "written": "00000000-0000-4000-9000-000000000000"},
-{"id": "module-tables.text.22", "format": "uuid", "input": "00000000-0000-4000-A000-000000000000", "accepted": {"least": "a000000000000000", "most": "0000000000004000", "variant": "IETF", "version": 4}, "written": "00000000-0000-4000-a000-000000000000"},
-{"id": "module-tables.text.23", "format": "uuid", "input": "00000000-0000-4000-B000-000000000000", "accepted": {"least": "b000000000000000", "most": "0000000000004000", "variant": "IETF", "version": 4}, "written": "00000000-0000-4000-b000-000000000000"},
-{"id": "module-tables.text.24", "format": "uuid", "input": "00000000-0000-7fff-bfff-ffffffffffff", "accepted": {"instant": {"nanos": 0, "seconds": 0}, "least": "bfffffffffffffff", "most": "0000000000007fff", "timestamp": "0", "unix_millis": 0, "variant": "IETF", "version": 7}, "written": "00000000-0000-7fff-bfff-ffffffffffff"}
+{"id": "module-tables.text.19", "format": "uuid", "input": "01234567-89ab-cdef-0123-456789abcdef", "accepted": {"octets": "0123456789abcdef0123456789abcdef", "variant": "NCS_COMPATIBLE"}, "written": "01234567-89ab-cdef-0123-456789abcdef"},
+{"id": "module-tables.text.20", "format": "uuid", "input": "00000000-0000-4000-8000-000000000000", "accepted": {"octets": "00000000000040008000000000000000", "variant": "IETF", "version": 4}, "written": "00000000-0000-4000-8000-000000000000"},
+{"id": "module-tables.text.21", "format": "uuid", "input": "00000000-0000-4000-9000-000000000000", "accepted": {"octets": "00000000000040009000000000000000", "variant": "IETF", "version": 4}, "written": "00000000-0000-4000-9000-000000000000"},
+{"id": "module-tables.text.22", "format": "uuid", "input": "00000000-0000-4000-A000-000000000000", "accepted": {"octets": "0000000000004000a000000000000000", "variant": "IETF", "version": 4}, "written": "00000000-0000-4000-a000-000000000000"},
+{"id": "module-tables.text.23", "format": "uuid", "input": "00000000-0000-4000-B000-000000000000", "accepted": {"octets": "0000000000004000b000000000000000", "variant": "IETF", "version": 4}, "written": "00000000-0000-4000-b000-000000000000"},
+{"id": "module-tables.text.24", "format": "uuid", "input": "00000000-0000-7fff-bfff-ffffffffffff", "accepted": {"instant": "0", "octets": "0000000000007fffbfffffffffffffff", "timestamp": "0", "unix_millis": 0, "variant": "IETF", "version": 7}, "written": "00000000-0000-7fff-bfff-ffffffffffff"}
 ]}
