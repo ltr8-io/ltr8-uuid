@@ -11,9 +11,10 @@ The reason and the index of a refusal are the contract, the same in every port. 
 each port's own, is for reading, and may change.
 
 - **The characters are judged before the length.** A port judges each character from the first,
-  and refuses at the first one out of place. It refuses for the length, with the index `-1`, only
-  when every character up to the 36th is as required. So `1-2-3-4-5` is refused for a digit at
-  index 1, and text that starts with a brace or with `urn:uuid:` for a digit at index 0.
+  and refuses at the first one out of place. It refuses for the length only when every character
+  up to the 36th is as required: at the end of a shorter text, and at index 36, its 37th
+  character, of a longer one. So `1-2-3-4-5` is refused for a digit at index 1, and text that
+  starts with a brace or with `urn:uuid:` for a digit at index 0.
 
   Every character before the index is then ASCII, so the index is the same whether a language
   counts UTF-16 units, code points or octets. A port that judged the length first would not agree
