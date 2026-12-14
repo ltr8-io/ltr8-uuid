@@ -9,17 +9,15 @@ The questions are those of the first version, which the owner has ruled on: the 
 writes and inspects a UUID, and makes none. Before a port's first version its names are free;
 after it, a rename is a major version.
 
-The names are those of each port's first implementation, and none is released. **The column of the
-Go is a proposal**, since that port is not written: it is a start for its writer, who changes a name
-here where the language asks for another. What goes with the names of the Python and the Rust, and
-what is proposed beside those of the Go, is below, under Beside the names.
+The names are those of each port's first implementation, and none is released. What goes with the
+names of the Python, the Go and the Rust is below, under Beside the names.
 
 A name that is the platform's own is marked so: the port adds no member where its platform
 already answers rightly, and holds that answer with a test.
 
 ## The value
 
-| Question                                         | Java                                                    | TypeScript                                       | Python | Go, proposed | Rust |
+| Question                                         | Java                                                    | TypeScript                                       | Python | Go | Rust |
 | ------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------ | --- | --- | --- |
 | A UUID                                           | `java.util.UUID`, the JDK's                             | `Uuid`, its lower-case text under a branded type | `uuid.UUID`, the standard library's | `uuid.UUID`, the standard library's | `Uuid`, the `uuid` crate's, exported with it |
 | Its text, in lower case                          | `uuid.toString()`, the JDK's                            | the value itself                                 | `str(value)`, the standard library's | `id.String()`, the standard library's | `Display`, the crate's |
@@ -32,7 +30,7 @@ already answers rightly, and holds that answer with a test.
 
 ## Reading a text
 
-| Question                                              | Java                                                       | TypeScript                                       | Python | Go, proposed | Rust |
+| Question                                              | Java                                                       | TypeScript                                       | Python | Go | Rust |
 | ----------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------ | --- | --- | --- |
 | A read that raises a refusal                          | `Uuids.parse(text)`                                        | `parseUuid(text)`                                | `parse_uuid(text)` | `Parse(text)`, and an `error` | `parse(text)`, a `Result` |
 | A read that answers nothing where it refuses          | `Uuids.tryParse(text)` → `Optional<UUID>`                  | `tryParseUuid(text)` → `Uuid` or `undefined`     | `try_parse_uuid(text)`, which answers `None` | | `.ok()` of the `Result`, the language's |
@@ -45,7 +43,7 @@ already answers rightly, and holds that answer with a test.
 
 ## A parser of some variants and versions
 
-| Question                                         | Java                                                                    | TypeScript                                              | Python | Go, proposed | Rust |
+| Question                                         | Java                                                                    | TypeScript                                              | Python | Go | Rust |
 | ------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------- | --- | --- | --- |
 | The making of a parser from options              | `Uuids.parser().variants(..).versions(..).build()` → `UuidParser`       | `uuidParser({ variants, versions })` → `UuidParser`     | `UuidParser(variants=..., versions=...)`, each by keyword | `NewParser(ParserOptions{Variants: ..., Versions: ...})`, and an `error` | `UuidParser::builder().variants(&[..]).versions(&[..]).build()`, a `Result` |
 | The parser of every UUID                         | `UuidParser.ANY`                                                        | `uuidParser()`                                          | `UuidParser()` | `Parser{}`, the zero value | `UuidParser::ANY` |
@@ -57,7 +55,7 @@ already answers rightly, and holds that answer with a test.
 
 ## What the bits mean
 
-| Question                                          | Java                                                               | TypeScript                                                                 | Python | Go, proposed | Rust |
+| Question                                          | Java                                                               | TypeScript                                                                 | Python | Go | Rust |
 | ------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- | --- | --- | --- |
 | The variant                                       | `Uuids.variant(uuid)` → `UuidVariant`                              | `uuidVariant(uuid)` → one of four strings                                  | `uuid_variant(value)`, one of four strings, whose type is `Variant` | `VariantOf(id)`, a `Variant` | `variant(id)`, a `Variant` |
 | The four variants                                 | `NCS_COMPATIBLE`, `IETF`, `MICROSOFT_COMPATIBLE`, `RESERVED_FUTURE` | the same four, as strings                                                 | the same four, as strings | `VariantNCSCompatible`, `VariantIETF`, `VariantMicrosoftCompatible`, `VariantReservedFuture`, whose text is the suite's | `NcsCompatible`, `Ietf`, `MicrosoftCompatible`, `ReservedFuture` |
@@ -72,7 +70,7 @@ nanoseconds, and the oldest Node the port admits has no `Temporal`.
 
 ## A refusal
 
-| Question                                      | Java                                                     | TypeScript                             | Python | Go, proposed | Rust |
+| Question                                      | Java                                                     | TypeScript                             | Python | Go | Rust |
 | --------------------------------------------- | -------------------------------------------------------- | -------------------------------------- | --- | --- | --- |
 | Text that is no UUID is refused               | `UuidSyntaxException`, an `IllegalArgumentException`     | `UuidSyntaxError`, a `SyntaxError`     | `UuidSyntaxError` | `*ParseError` | `UuidError::Syntax` |
 | Why                                           | `exception.reason()` → `UuidSyntaxException.Reason`      | `error.reason`, one of three strings   | `error.reason`, whose type is `Reason` | `Reason` | `reason`, a `Reason` |
@@ -91,7 +89,8 @@ the option are the same in every port, and the message is each port's own.
 
 Either refusal is a `UuidError`, a `ValueError`, in the Python. In the Rust the two are the members
 of one enum, `UuidError`. It and the enums of the reason and of the option are `#[non_exhaustive]`,
-so a `match` on one has an arm for the rest.
+so a `match` on one has an arm for the rest. In the Go each is a type of its own, a pointer that
+`errors.As` finds, and the UUID beside an error is the zero value.
 
 ## What the host answers
 
@@ -133,18 +132,21 @@ A yes is an answer that was right for every accepted case of the suite, with Pyt
 - The names are imported from `ltr8.uuid`, of the package `ltr8-uuid`. `Reason`, `Constraint` and
   `Variant` are types to annotate with, each of its strings and no others.
 
-**The Go, as proposed.**
+**The Go.**
 
 - A text is a `string`, which holds any bytes, and an index counts bytes. One read serves a text and
   its octets. The port asks the cases of `octets`, and declares that it lacks `lone_surrogates`.
 - An option is unset where its slice is `nil`. One that is empty and not `nil` admits nothing, and
-  is refused. The two are told apart by `== nil`, and not by `len`.
+  is refused. A variant is a `string` type and a version an `int`, so a list may hold what is
+  neither, and `NewParser` refuses that too. A parser keeps none of the caller's slices.
+- The zero value of a `Parser` admits every UUID. Two parsers cannot be compared with `==`, which
+  does not compile.
 - The exact time is a `time.Time`, which holds every one. Its `UnixNano` does not: it is right from
   1678 to 2262 alone, so a reader of the suite works from `Unix` and `Nanosecond`. Its `UnixMilli`
   rounds toward the past, as the library does.
-- The package is `uuids`, in the module `github.com/ltr8-io/ltr8-uuid-go`. Its caller
-  imports the standard library's `uuid` too, and of two packages named `uuid` one has to be renamed
-  at each import.
+- The package is `uuids`, in the module `github.com/ltr8-io/ltr8-uuid-go`. Its caller imports the
+  standard library's `uuid` too, and of two packages named `uuid` one has to be renamed at each
+  import.
 
 **The Rust.**
 

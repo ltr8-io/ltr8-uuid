@@ -16,9 +16,8 @@ it (`conformance/cases/README.md`, The capabilities).
 | Java       | none |
 | TypeScript | none |
 | Python     | `octets`: its text is a `str`, and bytes are a `TypeError` |
+| Go         | `lone_surrogates`: its text is bytes, and a lone surrogate has none in UTF-8 |
 | Rust       | `lone_surrogates`: its text is UTF-8 or bytes, and neither holds one |
-
-The Go is not written, and declares nothing yet.
 
 ## Ones that change an answer
 
@@ -27,43 +26,48 @@ None.
 ## Ones that change no answer
 
 - **The value is the host's type where there is one, and the port's own in TypeScript.**
-  `java.util.UUID` and Python's `uuid.UUID` are immutable, equal by value and hold any 128 bits, so
-  the Java and the Python answer with them and add what they lack: the static members of `Uuids`,
-  and functions over a `uuid.UUID`. Rust's standard library has no UUID type, and its port answers
+  `java.util.UUID` and the `uuid.UUID` of Python and of Go are equal by value and hold any 128 bits,
+  so the three ports answer with them and add what they lack: the static members of `Uuids` in Java,
+  and functions over a `uuid.UUID` in Python and Go. The first two are immutable, and Go's is an
+  array, which an assignment copies. Rust's standard library has no UUID type, and its port answers
   with the `uuid` crate's `Uuid`, the one dependency a port has. JavaScript has no UUID type: its
   `crypto.randomUUID` answers text. The TypeScript's `Uuid` is the lower-case text under a branded
   type that only `parseUuid` and `uuidFromBytes` produce, so it is compared with `===`, is the key
   of a `Map` as it stands, and orders as a string in the order of its octets.
 - **A port adds no name for what its host answers rightly**, so one question is a member of the
   library in one port and the host's in another. A test of the port holds each such answer.
-  - The text is the host's in Java, Python and Rust.
+  - The text is the host's in Java, Python, Go and Rust.
   - The 16 octets, and a UUID from them, are the host's in Python and Rust, and the library's in
-    Java and TypeScript.
-  - The order is the host's in Python and Rust. `java.util.UUID.compareTo` compares the two halves
-    as signed numbers, and a library cannot change it, so the Java's is a comparator,
+    Java and TypeScript. In Go the octets are the host's, and a UUID from them is the library's
+    `FromBytes`, since a conversion of 15 octets panics and one of 17 drops the last.
+  - The order is the host's in Python, Go and Rust. `java.util.UUID.compareTo` compares the two
+    halves as signed numbers, and a library cannot change it, so the Java's is a comparator,
     `Uuids.OCTET_ORDER`, and not the natural order.
   - The version is the host's in Python alone, whose `UUID.version` is `None` outside the IETF
-    variant. `java.util.UUID.version()` and the crate's `get_version_num` answer in every variant.
-  - The all-zero and the all-one UUIDs are the host's in Rust alone.
+    variant. `java.util.UUID.version()` and the crate's `get_version_num` answer in every variant,
+    and Go's `uuid` answers none.
+  - The all-zero and the all-one UUIDs are the host's in Go and Rust.
 - **The exact time is of a type of each port's own choice, and each holds every one.** It is an
   `Instant` in Java, a count of milliseconds and one of nanoseconds in TypeScript, an `int` of
-  nanoseconds in Python and an `i128` of nanoseconds in Rust. Python's `datetime` is not used: it
-  keeps six places of a second and ends at the year 9999.
+  nanoseconds in Python, a `time.Time` in Go and an `i128` of nanoseconds in Rust. Python's
+  `datetime` is not used: it keeps six places of a second and ends at the year 9999. The Go has no
+  name for the whole milliseconds, which are the `UnixMilli` of its `time.Time`.
 - **What a text is differs, and with it what an index counts.** The Java and the TypeScript read a
   text, whose index counts UTF-16 units, and octets. The Python reads a `str` alone, and counts code
-  points. The Rust has one read of a text and of octets, and counts bytes. Every character before a
-  refusal's index is ASCII, so the number is the same in each.
+  points. The Go and the Rust have one read of a text and of octets, and count bytes. Every
+  character before a refusal's index is ASCII, so the number is the same in each.
 - **A part of a larger text is read as each language reads one.** The Java takes `from` and `to`,
   and refuses a range that is not within the text. The Python takes `pos` and `endpos`, as its `re`
   does, and holds each to the text where it is outside it. In both an index counts from the start of
-  the whole text. The Rust takes a slice, whose start an index counts from. The TypeScript has no
-  read of a part.
+  the whole text. The Go and the Rust take a slice, whose start an index counts from. The TypeScript
+  has no read of a part.
 - **Some entry points are not in every port**, and no answer of the suite needs one.
-  - A refusal as data, with nothing raised: the Java, the TypeScript and the Rust, whose `Result`
-    holds it, have one. The Python raises a refusal, and has beside that a read that answers `None`.
+  - A refusal as data, with nothing raised: the Java, the TypeScript, the Go, whose `error` is it,
+    and the Rust, whose `Result` holds it, have one. The Python raises a refusal, and has beside
+    that a read that answers `None`.
   - The judgement of a UUID already read by a parser's options, `violation`: the Java and the
     TypeScript have one.
-  - What a parser's options are: the Rust has no name for it.
+  - What a parser's options are: the Go and the Rust have no name for it.
 - **A version that no parser may list is refused where the language refuses it.** A version in the
   Rust is a `u8`, so a program that lists one below 0 or above 255 does not compile. Its `build`
   refuses one from 16 to 255, as the other ports refuse any that is not 0 to 15.

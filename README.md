@@ -9,19 +9,18 @@ repository is the project's hub, and holds what the ports share and none of them
 the conformance suite and the versions, for every language. The documentation of the ltr8
 libraries is published at https://ltr8.io.
 
-The project is being set up. The Java, the TypeScript, the Python and the Rust each hold a first
-implementation, and nothing is released. The Go is to be written, and
-[`docs/surface.md`](docs/surface.md) has the names proposed for it.
+The project is being set up. The Java, the TypeScript, the Python, the Go and the Rust each hold a
+first implementation, and nothing is released.
 
 ## What the library answers
 
 The first version reads, writes and inspects a UUID, and makes none.
 
 - **The value is the platform's own UUID type, where it has one built in**, and no new type is
-  defined beside it. `java.util.UUID` is one, and Python's `uuid.UUID` another: each holds any 128
-  bits with nothing lost, and is immutable, which is preferred. Where the platform has none, as
-  JavaScript has none, the port defines its own. Rust has none either, and its port takes the `uuid`
-  crate's. The answers are the same in every port, and the type is each port's.
+  defined beside it. `java.util.UUID` is one, and the `uuid.UUID` of Python and of Go are others:
+  each holds any 128 bits with nothing lost. An immutable type is preferred. Where the platform has
+  none, as JavaScript has none, the port defines its own. Rust has none either, and its port takes
+  the `uuid` crate's. The answers are the same in every port, and the type is each port's.
 - **One text form is read**: the 36 characters of RFC 9562, groups of 8, 4, 4, 4 and 12
   hexadecimal digits separated by hyphens, the digits in either case. Braces, a `urn:uuid:`
   prefix and the 32 digits without hyphens are refused. Its form bounds it, so no option limits the
@@ -41,13 +40,13 @@ right: the order in which text is refused, and where RFC 9562 contradicts itself
 
 ## The ports
 
-| Port       | Repository                                                              | Package                           | Released      | Minimum runtime               |
-| ---------- | ----------------------------------------------------------------------- | --------------------------------- | ------------- | ----------------------------- |
-| Java       | [ltr8-uuid-java](https://github.com/ltr8-io/ltr8-uuid-java)             | `io.ltr8:ltr8-uuid`               | nothing       | Java 21                       |
-| TypeScript | [ltr8-uuid-typescript](https://github.com/ltr8-io/ltr8-uuid-typescript) | `@ltr8/uuid`                      | nothing       | Node 24, or a current browser |
-| Python     | [ltr8-uuid-python](https://github.com/ltr8-io/ltr8-uuid-python)         | `ltr8-uuid`                       | nothing       | Python 3.11                   |
-| Go         | [ltr8-uuid-go](https://github.com/ltr8-io/ltr8-uuid-go)                 | `github.com/ltr8-io/ltr8-uuid-go` | to be written | Go 1.27                       |
-| Rust       | [ltr8-uuid-rust](https://github.com/ltr8-io/ltr8-uuid-rust)             | `ltr8-uuid`                       | nothing       | Rust 1.85                     |
+| Port       | Repository                                                              | Package                           | Released | Minimum runtime               |
+| ---------- | ----------------------------------------------------------------------- | --------------------------------- | -------- | ----------------------------- |
+| Java       | [ltr8-uuid-java](https://github.com/ltr8-io/ltr8-uuid-java)             | `io.ltr8:ltr8-uuid`               | nothing  | Java 21                       |
+| TypeScript | [ltr8-uuid-typescript](https://github.com/ltr8-io/ltr8-uuid-typescript) | `@ltr8/uuid`                      | nothing  | Node 24, or a current browser |
+| Python     | [ltr8-uuid-python](https://github.com/ltr8-io/ltr8-uuid-python)         | `ltr8-uuid`                       | nothing  | Python 3.11                   |
+| Go         | [ltr8-uuid-go](https://github.com/ltr8-io/ltr8-uuid-go)                 | `github.com/ltr8-io/ltr8-uuid-go` | nothing  | Go 1.27                       |
+| Rust       | [ltr8-uuid-rust](https://github.com/ltr8-io/ltr8-uuid-rust)             | `ltr8-uuid`                       | nothing  | Rust 1.85                     |
 
 This table is the record of what is released, and is changed with each release. Each port's
 README says how to install and use it.
