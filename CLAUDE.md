@@ -14,11 +14,11 @@ this repository for changes and updates the website from them, so what is on `ma
 website's source. The manager does not edit the website: what the website should say is written
 here.
 
-The project is being set up. The Java's and the TypeScript's first implementations are merged in
-their repositories, and nothing is released. The conformance suite's stated cases are written, in
-`conformance/cases/`, and each port's own test asks them. The comparison of ports is not written.
-The Python, the Go and the Rust are to be written, each with the `uuid` type that `docs/surface.md`
-gives. Each repository holds a licence and a stub of its README.
+The project is being set up. The first implementations of the Java, the TypeScript, the Python and
+the Rust are merged in their repositories, and nothing is released. The conformance suite's stated
+cases are written, in `conformance/cases/`, and each port's own test asks them. The comparison of
+ports is not written. The Go is to be written, with the `uuid` type that `docs/surface.md` gives.
+Its repository holds a licence and a stub of its README.
 
 The owner has ruled on what the first version answers, and `README.md` states it: the
 platform's own UUID type where it has one, the one text form of RFC 9562, the 16 octets, the
