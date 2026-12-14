@@ -131,7 +131,7 @@ accepted case of the suite, with Python 3.11, 3.14 and 3.15, Go 1.27.5, and the 
 - The exact time is a `time.Time`, which holds every one. Its `UnixNano` does not: it is right from
   1678 to 2262 alone, so a reader of the suite works from `Unix` and `Nanosecond`. Its `UnixMilli`
   rounds toward the past, as the library does.
-- The package is proposed as `uuids`, in the module `github.com/ltr8-io/ltr8-uuid-go`. Its caller
+- The package is `uuids`, in the module `github.com/ltr8-io/ltr8-uuid-go`. Its caller
   imports the standard library's `uuid` too, and of two packages named `uuid` one has to be renamed
   at each import.
 
