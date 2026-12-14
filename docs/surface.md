@@ -139,14 +139,16 @@ A yes is an answer that was right for every accepted case of the suite, with Pyt
 - An option is unset where its slice is `nil`. One that is empty and not `nil` admits nothing, and
   is refused. A variant is a `string` type and a version an `int`, so a list may hold what is
   neither, and `NewParser` refuses that too. A parser keeps none of the caller's slices.
-- The zero value of a `Parser` admits every UUID. Two parsers cannot be compared with `==`, which
-  does not compile.
+- The zero value of a `Parser` admits every UUID. It is also what stands beside the `error` of
+  `NewParser`, so a caller who ignores that error has a parser with no option. Two parsers cannot be
+  compared with `==`, which does not compile.
 - The exact time is a `time.Time`, which holds every one. Its `UnixNano` does not: it is right from
   1678 to 2262 alone, so a reader of the suite works from `Unix` and `Nanosecond`. Its `UnixMilli`
   rounds toward the past, as the library does.
 - The package is `uuids`, in the module `github.com/ltr8-io/ltr8-uuid-go`. Its caller imports the
   standard library's `uuid` too, and of two packages named `uuid` one has to be renamed at each
-  import.
+  import. `uuid.Parse` and `uuids.Parse` have one signature, so a name that lacks its `s` compiles,
+  and takes the read that is not strict.
 
 **The Rust.**
 
