@@ -17,8 +17,8 @@ here.
 The project is being set up. The Java's and the TypeScript's first implementations are merged in
 their repositories, and nothing is released. The conformance suite's stated cases are written, in
 `conformance/cases/`, and each port's own test asks them. The comparison of ports is not written.
-Python, Go and Rust are next, each with the `uuid` type that `docs/surface.md` gives, and none of
-the three has a repository.
+The Python, the Go and the Rust are to be written, each with the `uuid` type that `docs/surface.md`
+gives. Each repository holds a licence and a stub of its README.
 
 The owner has ruled on what the first version answers, and `README.md` states it: the
 platform's own UUID type where it has one, the one text form of RFC 9562, the 16 octets, the
@@ -30,10 +30,13 @@ question outside that is a proposal, and an issue here.
 Each is its own repository, a sibling directory of this one, with its own `CLAUDE.md`, build,
 history and release steps. Its issues are here.
 
-| Port       | Directory                 | Repository                     | Package                            |
-| ---------- | ------------------------- | ------------------------------ | ---------------------------------- |
-| Java       | `../ltr8-uuid-java`       | `ltr8-io/ltr8-uuid-java`       | `io.ltr8:ltr8-uuid`, Maven Central |
-| TypeScript | `../ltr8-uuid-typescript` | `ltr8-io/ltr8-uuid-typescript` | `@ltr8/uuid`, npm                  |
+| Port       | Directory                 | Repository                     | Package                                        |
+| ---------- | ------------------------- | ------------------------------ | ---------------------------------------------- |
+| Java       | `../ltr8-uuid-java`       | `ltr8-io/ltr8-uuid-java`       | `io.ltr8:ltr8-uuid`, Maven Central             |
+| TypeScript | `../ltr8-uuid-typescript` | `ltr8-io/ltr8-uuid-typescript` | `@ltr8/uuid`, npm                              |
+| Python     | `../ltr8-uuid-python`     | `ltr8-io/ltr8-uuid-python`     | `ltr8-uuid`, PyPI                              |
+| Go         | `../ltr8-uuid-go`         | `ltr8-io/ltr8-uuid-go`         | `github.com/ltr8-io/ltr8-uuid-go`, a Go module |
+| Rust       | `../ltr8-uuid-rust`       | `ltr8-io/ltr8-uuid-rust`       | `ltr8-uuid`, crates.io                         |
 
 A new port's directory is `../ltr8-uuid-<language>` and its repository
 `ltr8-io/ltr8-uuid-<language>`.
