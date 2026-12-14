@@ -9,7 +9,9 @@ repository is the project's hub, and holds what the ports share and none of them
 the conformance suite and the versions, for every language. The documentation of the ltr8
 libraries is published at https://ltr8.io.
 
-The project is being set up. Both ports hold a first implementation, and nothing is released.
+The project is being set up. The Java and the TypeScript each hold a first implementation, and
+nothing is released. Python, Go and Rust are next, and [`docs/surface.md`](docs/surface.md) has the
+names proposed for them.
 
 ## What the library answers
 
@@ -18,7 +20,8 @@ The first version reads, writes and inspects a UUID, and makes none.
 - **The value is the platform's own UUID type, where it has one built in**, and no new type is
   defined beside it. `java.util.UUID` is one: it holds any 128 bits with nothing lost, and is
   immutable, which is preferred. Where the platform has none, as JavaScript has none, the port
-  defines its own. The answers are the same in every port, and the type is each port's.
+  defines its own. Rust has none either, and its port is to take the `uuid` crate's. The answers are
+  the same in every port, and the type is each port's.
 - **One text form is read**: the 36 characters of RFC 9562, groups of 8, 4, 4, 4 and 12
   hexadecimal digits separated by hyphens, the digits in either case. Braces, a `urn:uuid:`
   prefix and the 32 digits without hyphens are refused. Its form bounds it, so no option limits the

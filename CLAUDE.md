@@ -14,9 +14,11 @@ this repository for changes and updates the website from them, so what is on `ma
 website's source. The manager does not edit the website: what the website should say is written
 here.
 
-The project is being set up. The Java's implementation is merged in its repository and the
-TypeScript's is not, the conformance suite's stated cases are written and the comparison of ports
-is not, and nothing is released.
+The project is being set up. The Java's and the TypeScript's first implementations are merged in
+their repositories, and nothing is released. The conformance suite's stated cases are written, in
+`conformance/cases/`, and each port's own test asks them. The comparison of ports is not written.
+Python, Go and Rust are next, each with the `uuid` type that `docs/surface.md` gives, and none of
+the three has a repository.
 
 The owner has ruled on what the first version answers, and `README.md` states it: the
 platform's own UUID type where it has one, the one text form of RFC 9562, the 16 octets, the
@@ -89,6 +91,9 @@ A new port's directory is `../ltr8-uuid-<language>` and its repository
   | ------------------ | ------------------------------------------------------ |
   | `port: java`       | Affects the Java port                                  |
   | `port: typescript` | Affects the TypeScript port                            |
+  | `port: python`     | Affects the Python port                                |
+  | `port: go`         | Affects the Go port                                    |
+  | `port: rust`       | Affects the Rust port                                  |
   | `all ports`        | Affects every port                                     |
   | `conformance`      | The conformance suite or a disagreement between ports  |
   | `hub`              | The hub itself: its documents, its process             |
@@ -162,7 +167,7 @@ gh pr list -R ltr8-io/ltr8-uuid-java   # a port's open pull requests
 git branch -r --merged origin/main     # in a repository: branches a closed issue leaves to delete
 ```
 
-The suite's commands join these when it is written.
+The stated cases' commands are in `conformance/cases/README.md`, The tools.
 
 ## Working here
 

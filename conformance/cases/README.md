@@ -293,6 +293,10 @@ whose input is octets that are no UTF-8 holds `octets`. Every accepted case hold
   where every character it has, up to the 36th, is as the form requires. So every character before
   a refusal's index is ASCII, and the index is the same counted in code points, UTF-16 units or
   octets. An octet beyond ASCII is never a digit nor a hyphen.
+- **A port whose string is octets**, as Go's is, or whose read takes either, as a read in Rust may,
+  has one read for a text and its octets, and asks it both. Each octet is judged alone. So the
+  octets `eda080`, the three that UTF-8 would give a surrogate, are refused at the first of them, as
+  any other octet beyond ASCII is. They are no lone surrogate, which has no octets (Text values).
 - **Writing** gives RFC 9562's form in lower case.
 
 ## The reasons
@@ -322,6 +326,14 @@ The order of the octets is RFC 9562 section 4's, the first octet the most signif
 holds the port's conversion to octets, and from them, to `octets`: it is how the suite states the
 octets both ways. `unix_millis` is `instant` divided by 1,000,000 and rounded toward the past.
 
+`timestamp` and `unix_millis` are within a signed integer of 64 bits, and `instant` is not: version
+7 goes to 281474976710655000000, in the year 10889, and version 1 from -12219292800000000000. A
+reader compares it as an integer of any size, or as whole seconds and the nanoseconds past them. The
+type a port answers the exact time in is its own, and holds every one of them with nothing lost.
+
+A port may make a UUID from octets of any number, as from an array or a slice. It refuses any number
+but 16, and drops none. No case states one, and each port tests 15 and 17 for itself.
+
 The order of UUIDs is by their 16 octets as unsigned numbers, the first most significant, which is
 the order of their lower-case text (`../../docs/answers.md`, The order). No case states a pair; a
 reader holds the port's order to it over the accepted values of the suite.
@@ -342,6 +354,18 @@ would admit nothing. Both lists admit what they hold, so either set to the empty
 nothing, and builds no parser. Options are the library's own surface, which RFC 9562 does not
 speak of.
 
+A language tells an option that is unset from one set to the empty list in its own way, as `None`
+and an empty list in Python, and `nil` and an empty slice that is not `nil` in Go. `docs/surface.md`
+says which. A list is a set: one that names a thing twice admits what it would named once. Where a
+language lets a caller list what is no variant, or no whole number as a version, the port refuses it
+as its language refuses a wrong argument. No case states either, and each port tests them for
+itself.
+
+A port whose type for a version cannot hold an integer that a case lists cannot be given it, and
+that is its refusal. Three cases list one, `options.refused.2`, `options.refused.4` and
+`options.refused.5`: below 0, and 2^53 - 1 of either sign. Its reader passes those that its type
+cannot hold, as cases run and not skipped, and asserts their number.
+
 No option is of the text's length. The form bounds it at 36 characters, and a longer text is refused
 for `LENGTH` at index 36 without its 37th character or any later one being read.
 
@@ -350,7 +374,7 @@ for `LENGTH` at index 36 without its 37th character or any later one being read.
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
 | `octets` | 42 | it reads no octets |
-| `lone_surrogates` | 2 | its string cannot hold a lone surrogate |
+| `lone_surrogates` | 2 | its string cannot hold a lone surrogate, or is octets |
 
 ## The families
 
