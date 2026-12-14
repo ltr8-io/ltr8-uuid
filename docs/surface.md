@@ -47,7 +47,7 @@ already answers rightly, and holds that answer with a test.
 
 | Question                                         | Java                                                                    | TypeScript                                              | Python | Go, proposed | Rust |
 | ------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------- | --- | --- | --- |
-| The making of a parser from options              | `Uuids.parser().variants(..).versions(..).build()` → `UuidParser`       | `uuidParser({ variants, versions })` → `UuidParser`     | `UuidParser(variants=..., versions=...)`, each by keyword | `NewParser(ParserOptions{Variants: ..., Versions: ...})`, and an `error` | `UuidParser::builder().variants(..).versions(..).build()`, a `Result` |
+| The making of a parser from options              | `Uuids.parser().variants(..).versions(..).build()` → `UuidParser`       | `uuidParser({ variants, versions })` → `UuidParser`     | `UuidParser(variants=..., versions=...)`, each by keyword | `NewParser(ParserOptions{Variants: ..., Versions: ...})`, and an `error` | `UuidParser::builder().variants(&[..]).versions(&[..]).build()`, a `Result` |
 | The parser of every UUID                         | `UuidParser.ANY`                                                        | `uuidParser()`                                          | `UuidParser()` | `Parser{}`, the zero value | `UuidParser::ANY` |
 | Its reads                                        | `parser.parse`, `tryParse`, `isValid`, of text, a range and octets      | `parser.parse`, `tryParse`, `isValid`, of a string and of octets | `parser.parse`, `parser.try_parse`, `parser.is_valid`, each with `pos` and `endpos` | `parser.Parse`, `parser.Valid` | `parser.parse`, of a text and of octets |
 | The judgement of a value by the options          | `parser.violation(uuid)` → `Optional<Constraint>`                       | `parser.violation(uuid)` → a constraint or `undefined`  | | | |
@@ -151,14 +151,15 @@ A yes is an answer that was right for every accepted case of the suite, with Pyt
   counts bytes. One read serves both. The port asks the cases of `octets`, and declares that it
   lacks `lone_surrogates`.
 - An option is unset where the builder is not given it. An empty list is one that admits nothing,
-  and is refused. A list given twice replaces the first. A version is a `u8`, which cannot hold
-  three that the suite refuses; the contract's section The options says what the reader does with
-  them.
+  and is refused. A list is a slice, and one given twice replaces the first. A version is a `u8`,
+  which cannot hold three that the suite refuses; the contract's section The options says what the
+  reader does with them.
+- The builder, its setters and `build` are `const`, so a parser with options can be a `static`.
 - The exact time is an `i128` of nanoseconds. A version 7 goes past an `i64`.
 - `Variant` is the library's, and not the crate's of the same name, whose names are RFC 4122's.
 - The oldest crate is 1.6.0, the first whose `Uuid::max()` needs no flag, and the port asks for none
   of its features. The newest that says it builds on Rust 1.85 is 1.26.1, since 1.27.0 asks for
-  1.89. The port's `Cargo.lock` keeps that one.
+  1.89. The port's `Cargo.lock` keeps that one, and its CI tests the oldest and the newest too.
 - The names are imported from `ltr8_uuid`, of the crate `ltr8-uuid`, which needs neither the
   standard library nor `alloc`.
 
