@@ -8,8 +8,8 @@ answers in JSON, with the contract a port's reader is written to in
 [`cases/README.md`](cases/README.md); [`tools/`](tools/) writes and checks them; and `disputed/`
 holds the cases on which a port and the suite differ, until the owner rules, and is absent while
 there are none. The comparison of ports, with its entry point, its adapters and its run in CI, is
-not written. This page says what the whole is held to, so that the first port and the suite are
-designed together.
+not written. Until it is, each port is held to the stated cases by a test of its own, its reader, in
+that port's CI. This page says what the whole is held to.
 
 ## What it is held to
 

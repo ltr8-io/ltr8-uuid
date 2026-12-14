@@ -9,59 +9,62 @@ The questions are those of the first version, which the owner has ruled on: the 
 writes and inspects a UUID, and makes none. Before a port's first version its names are free;
 after it, a rename is a major version.
 
-The names are those of each port's first implementation.
+The names of the Java and the TypeScript are those of each port's first implementation. **The
+columns of the Python, the Go and the Rust are a proposal**: none of the three is written. Each is a
+start for the port's writer, who changes a name here where the language asks for another. What is
+proposed beside the names is below, under What is proposed.
 
 A name that is the platform's own is marked so: the port adds no member where its platform
 already answers rightly, and holds that answer with a test.
 
 ## The value
 
-| Question                                         | Java                                                    | TypeScript                                       |
-| ------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------ |
-| A UUID                                           | `java.util.UUID`, the JDK's                             | `Uuid`, its lower-case text under a branded type |
-| Its text, in lower case                          | `uuid.toString()`, the JDK's                            | the value itself                                 |
-| Its text written from its two halves             | `Uuids.writeText(most, least, destination)`             |                                                  |
-| Its 16 octets, and a UUID from them              | `Uuids.toBytes(uuid)`, `Uuids.ofBytes(octets)`          | `uuidToBytes(uuid)`, `uuidFromBytes(octets)`     |
-| The same, in place at an offset                  | `Uuids.toBytes(uuid, destination, offset)`, `Uuids.ofBytes(octets, offset)` |                      |
-| The all-zero and the all-one UUIDs               | `Uuids.NIL`, `Uuids.MAX`                                | `NIL_UUID`, `MAX_UUID`                           |
-| Order by the octets as unsigned numbers          | `Uuids.OCTET_ORDER`, a `Comparator<UUID>`               | `compareUuids(a, b)`                             |
-| Equality                                         | `equals`, `hashCode`, the JDK's                         | `===`                                            |
+| Question                                         | Java                                                    | TypeScript                                       | Python, proposed | Go, proposed | Rust, proposed |
+| ------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------ | --- | --- | --- |
+| A UUID                                           | `java.util.UUID`, the JDK's                             | `Uuid`, its lower-case text under a branded type | `uuid.UUID`, the standard library's | `uuid.UUID`, the standard library's | `Uuid`, the `uuid` crate's, exported with it |
+| Its text, in lower case                          | `uuid.toString()`, the JDK's                            | the value itself                                 | `str(value)`, the standard library's | `id.String()`, the standard library's | `Display`, the crate's |
+| Its text written from its two halves             | `Uuids.writeText(most, least, destination)`             |                                                  | | | |
+| Its 16 octets, and a UUID from them              | `Uuids.toBytes(uuid)`, `Uuids.ofBytes(octets)`          | `uuidToBytes(uuid)`, `uuidFromBytes(octets)`     | `value.bytes`, `uuid.UUID(bytes=octets)`, the standard library's | `id[:]`, the language's; `FromBytes(octets)`, and an `error` | `id.as_bytes()`, `Uuid::from_bytes(octets)`, `Uuid::from_slice(octets)`, the crate's |
+| The same, in place at an offset                  | `Uuids.toBytes(uuid, destination, offset)`, `Uuids.ofBytes(octets, offset)` |                      | | | |
+| The all-zero and the all-one UUIDs               | `Uuids.NIL`, `Uuids.MAX`                                | `NIL_UUID`, `MAX_UUID`                           | `NIL`, `MAX` | `uuid.Nil()`, `uuid.Max()`, the standard library's | `Uuid::nil()`, `Uuid::max()`, the crate's |
+| Order by the octets as unsigned numbers          | `Uuids.OCTET_ORDER`, a `Comparator<UUID>`               | `compareUuids(a, b)`                             | `<`, the standard library's | `id.Compare(other)`, the standard library's | `Ord`, the crate's |
+| Equality                                         | `equals`, `hashCode`, the JDK's                         | `===`                                            | `==`, `hash`, the standard library's | `==`, the language's | `Eq`, `Hash`, the crate's |
 
 ## Reading a text
 
-| Question                                              | Java                                                       | TypeScript                                       |
-| ----------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------ |
-| A read that raises a refusal                          | `Uuids.parse(text)`                                        | `parseUuid(text)`                                |
-| A read that answers nothing where it refuses          | `Uuids.tryParse(text)` → `Optional<UUID>`                  | `tryParseUuid(text)` → `Uuid` or `undefined`     |
-| A read that answers whether the text is a UUID's      | `Uuids.isValid(text)`                                      | `isValidUuid(text)`                              |
-| A read of the octets of a text                        | `Uuids.parse(octets, from, to)`, and its `tryParse` and `isValid` | `parseUuid(octets)`, and its `tryParseUuid` and `isValidUuid`, of a `Uint8Array` |
-| A read of a range of a larger text                    | `Uuids.parse(text, from, to)`, and its `tryParse` and `isValid` |                                             |
-| Why and where a text is refused, answered without raising | `Uuids.parse(text, value, refusal)` and `parser.reader(value, refusal)`, with a `UuidRefusal` | `uuidRefusal(text)`, `parser.refusal(text)` → a `UuidRefusal`, frozen data, or `undefined` |
-| The refusal that raises as `parse` does               | `UuidRefusal.throwing()`                                   |                                                  |
-| What makes the value, the caller's own; and the two bound once | `UuidValue`; `UuidReader`, its `read` of text, a range and octets |                                  |
+| Question                                              | Java                                                       | TypeScript                                       | Python, proposed | Go, proposed | Rust, proposed |
+| ----------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------ | --- | --- | --- |
+| A read that raises a refusal                          | `Uuids.parse(text)`                                        | `parseUuid(text)`                                | `parse_uuid(text)` | `Parse(text)`, and an `error` | `parse(text)`, a `Result` |
+| A read that answers nothing where it refuses          | `Uuids.tryParse(text)` → `Optional<UUID>`                  | `tryParseUuid(text)` → `Uuid` or `undefined`     | `try_parse_uuid(text)`, which answers `None` | | `.ok()` of the `Result`, the language's |
+| A read that answers whether the text is a UUID's      | `Uuids.isValid(text)`                                      | `isValidUuid(text)`                              | `is_valid_uuid(text)` | `Valid(text)` | `.is_ok()` of the `Result`, the language's |
+| A read of the octets of a text                        | `Uuids.parse(octets, from, to)`, and its `tryParse` and `isValid` | `parseUuid(octets)`, and its `tryParseUuid` and `isValidUuid`, of a `Uint8Array` | | `Parse(string(octets))`: a `string` holds any octets | `parse(octets)`, the same read |
+| A read of a range of a larger text                    | `Uuids.parse(text, from, to)`, and its `tryParse` and `isValid` |                                             | `pos` and `endpos` of every read, as the standard library's `re` takes them; an index counts from the whole text's start | a slice of the text, whose start an index counts from | a slice of the text or of its bytes, whose start an index counts from |
+| Why and where a text is refused, answered without raising | `Uuids.parse(text, value, refusal)` and `parser.reader(value, refusal)`, with a `UuidRefusal` | `uuidRefusal(text)`, `parser.refusal(text)` → a `UuidRefusal`, frozen data, or `undefined` | | the `error` of every read | the `Err` of every read |
+| The refusal that raises as `parse` does               | `UuidRefusal.throwing()`                                   |                                                  | | | |
+| What makes the value, the caller's own; and the two bound once | `UuidValue`; `UuidReader`, its `read` of text, a range and octets |                                  | | | |
 
 ## A parser of some variants and versions
 
-| Question                                         | Java                                                                    | TypeScript                                              |
-| ------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------- |
-| The making of a parser from options              | `Uuids.parser().variants(..).versions(..).build()` → `UuidParser`       | `uuidParser({ variants, versions })` → `UuidParser`     |
-| The parser of every UUID                         | `UuidParser.ANY`                                                        | `uuidParser()`                                          |
-| Its reads                                        | `parser.parse`, `tryParse`, `isValid`, of text, a range and octets      | `parser.parse`, `tryParse`, `isValid`, of a string and of octets |
-| The judgement of a value by the options          | `parser.violation(uuid)` → `Optional<Constraint>`                       | `parser.violation(uuid)` → a constraint or `undefined`  |
-| Its options                                      | `parser.variants()`, `parser.versions()`                                | `parser.options` → `{ variants, versions }`             |
-| Options judged without a parser                  | `builder.validate(refusal)`, a call of a `UuidOptionRefusal` for each violation | `uuidOptionViolations(options)` → a list of `UuidOptionViolation`: `rule`, a `UuidOptionRule`, `option`, a `UuidOption` |
-| Options no parser has                            | `IllegalArgumentException` from `build()`                               | `RangeError` from `uuidParser`                          |
+| Question                                         | Java                                                                    | TypeScript                                              | Python, proposed | Go, proposed | Rust, proposed |
+| ------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------- | --- | --- | --- |
+| The making of a parser from options              | `Uuids.parser().variants(..).versions(..).build()` → `UuidParser`       | `uuidParser({ variants, versions })` → `UuidParser`     | `UuidParser(variants=..., versions=...)`, each by keyword | `NewParser(ParserOptions{Variants: ..., Versions: ...})`, and an `error` | `UuidParser::builder()` ... `.build()`, a `Result` |
+| The parser of every UUID                         | `UuidParser.ANY`                                                        | `uuidParser()`                                          | `UuidParser()` | `Parser{}`, the zero value | `UuidParser::ANY` |
+| Its reads                                        | `parser.parse`, `tryParse`, `isValid`, of text, a range and octets      | `parser.parse`, `tryParse`, `isValid`, of a string and of octets | `parser.parse`, `parser.try_parse`, `parser.is_valid` | `parser.Parse`, `parser.Valid` | `parser.parse` |
+| The judgement of a value by the options          | `parser.violation(uuid)` → `Optional<Constraint>`                       | `parser.violation(uuid)` → a constraint or `undefined`  | | | |
+| Its options                                      | `parser.variants()`, `parser.versions()`                                | `parser.options` → `{ variants, versions }`             | `parser.variants`, `parser.versions` | | |
+| Options judged without a parser                  | `builder.validate(refusal)`, a call of a `UuidOptionRefusal` for each violation | `uuidOptionViolations(options)` → a list of `UuidOptionViolation`: `rule`, a `UuidOptionRule`, `option`, a `UuidOption` | | | |
+| Options no parser has                            | `IllegalArgumentException` from `build()`                               | `RangeError` from `uuidParser`                          | `ValueError`, or `TypeError` for a wrong type | the `error` of `NewParser` | `BuildError` from `build()` |
 
 ## What the bits mean
 
-| Question                                          | Java                                                               | TypeScript                                                                 |
-| ------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| The variant                                       | `Uuids.variant(uuid)` → `UuidVariant`                              | `uuidVariant(uuid)` → one of four strings                                  |
-| The four variants                                 | `NCS_COMPATIBLE`, `IETF`, `MICROSOFT_COMPATIBLE`, `RESERVED_FUTURE` | the same four, as strings                                                 |
-| The version, 0 to 15, in the IETF variant alone   | `Uuids.version(uuid)` → `OptionalInt`, empty for any other variant | `uuidVersion(uuid)` → `number`, `undefined` for any other variant          |
-| The timestamp field as the RFC lays it out        | `Uuids.timestampField(uuid)` → `OptionalLong`                      | `uuidTimestampField(uuid)` → `bigint` or `undefined`                       |
-| The time, in whole milliseconds from 1970         | `Uuids.unixMillis(uuid)` → `OptionalLong`                          | `uuidEpochMilliseconds(uuid)` → `number` or `undefined`                    |
-| The time, exactly                                 | `Uuids.timestampInstant(uuid)` → `Optional<Instant>`               | `uuidTimestamp(uuid)` → a `UuidTimestamp`, `{ epochMilliseconds, epochNanoseconds }`, or `undefined` |
+| Question                                          | Java                                                               | TypeScript                                                                 | Python, proposed | Go, proposed | Rust, proposed |
+| ------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- | --- | --- | --- |
+| The variant                                       | `Uuids.variant(uuid)` → `UuidVariant`                              | `uuidVariant(uuid)` → one of four strings                                  | `uuid_variant(value)`, one of four strings, whose type is `Variant` | `VariantOf(id)`, a `Variant` | `variant(id)`, a `Variant` |
+| The four variants                                 | `NCS_COMPATIBLE`, `IETF`, `MICROSOFT_COMPATIBLE`, `RESERVED_FUTURE` | the same four, as strings                                                 | the same four, as strings | `VariantNCSCompatible`, `VariantIETF`, `VariantMicrosoftCompatible`, `VariantReservedFuture`, whose text is the suite's | `NcsCompatible`, `Ietf`, `MicrosoftCompatible`, `ReservedFuture` |
+| The version, 0 to 15, in the IETF variant alone   | `Uuids.version(uuid)` → `OptionalInt`, empty for any other variant | `uuidVersion(uuid)` → `number`, `undefined` for any other variant          | `value.version`, an `int` or `None`, the standard library's | `VersionOf(id)`, an `int` and whether there is one | `version(id)`, an `Option<u8>` |
+| The timestamp field as the RFC lays it out        | `Uuids.timestampField(uuid)` → `OptionalLong`                      | `uuidTimestampField(uuid)` → `bigint` or `undefined`                       | `uuid_timestamp_field(value)`, an `int` or `None` | `TimestampField(id)`, an `int64` and whether there is one | `timestamp_field(id)`, an `Option<u64>` |
+| The time, in whole milliseconds from 1970         | `Uuids.unixMillis(uuid)` → `OptionalLong`                          | `uuidEpochMilliseconds(uuid)` → `number` or `undefined`                    | `uuid_unix_millis(value)`, an `int` or `None` | `UnixMilli()` of the `time.Time` below, the standard library's | `unix_millis(id)`, an `Option<i64>` |
+| The time, exactly                                 | `Uuids.timestampInstant(uuid)` → `Optional<Instant>`               | `uuidTimestamp(uuid)` → a `UuidTimestamp`, `{ epochMilliseconds, epochNanoseconds }`, or `undefined` | `uuid_unix_nanos(value)`, an `int` or `None` | `TimeOf(id)`, a `time.Time` in UTC and whether there is one | `unix_nanos(id)`, an `Option<i128>` |
 
 The TypeScript's exact time is the two counts a `Date` and a `Temporal.Instant` are made from, a
 number and a `bigint`, under `Temporal`'s own property names: a `Date` cannot hold 100
@@ -69,22 +72,83 @@ nanoseconds, and the oldest Node the port admits has no `Temporal`.
 
 ## A refusal
 
-| Question                                      | Java                                                     | TypeScript                             |
-| --------------------------------------------- | -------------------------------------------------------- | -------------------------------------- |
-| Text that is no UUID is refused               | `UuidSyntaxException`, an `IllegalArgumentException`     | `UuidSyntaxError`, a `SyntaxError`     |
-| Why                                           | `exception.reason()` → `UuidSyntaxException.Reason`      | `error.reason`, one of three strings   |
-| The three reasons                             | `LENGTH`, `SEPARATOR`, `DIGIT`                           | the same three, as strings             |
-| Where                                         | `exception.index()`                                      | `error.index`                          |
-| A UUID the options refuse                     | `UuidConstraintException`, an `IllegalArgumentException` | `UuidConstraintError`, a `RangeError`  |
-| Which option refused it                       | `exception.constraint()` → `VARIANTS` or `VERSIONS`      | `error.constraint`, `'VARIANTS'` or `'VERSIONS'` |
-| The UUID the options refused                  | `exception.uuid()`                                       | `error.uuid`                           |
-| A refusal answered without raising, as data   | the arguments of `UuidRefusal`'s `syntax` and `constraint` | `UuidSyntaxRefusal`, its reason a `UuidSyntaxReason`; `UuidConstraintRefusal`, its option a `UuidConstraint` |
-| Octets that are not 16                        | `IllegalArgumentException`                               | `RangeError`                           |
+| Question                                      | Java                                                     | TypeScript                             | Python, proposed | Go, proposed | Rust, proposed |
+| --------------------------------------------- | -------------------------------------------------------- | -------------------------------------- | --- | --- | --- |
+| Text that is no UUID is refused               | `UuidSyntaxException`, an `IllegalArgumentException`     | `UuidSyntaxError`, a `SyntaxError`     | `UuidSyntaxError` | `*ParseError` | `UuidError::Syntax` |
+| Why                                           | `exception.reason()` → `UuidSyntaxException.Reason`      | `error.reason`, one of three strings   | `error.reason`, whose type is `Reason` | `Reason` | `reason`, a `Reason` |
+| The three reasons                             | `LENGTH`, `SEPARATOR`, `DIGIT`                           | the same three, as strings             | the same three, as strings | `ReasonLength`, `ReasonSeparator`, `ReasonDigit`, whose text is the suite's | `Length`, `Separator`, `Digit` |
+| Where                                         | `exception.index()`                                      | `error.index`                          | `error.index` | `Index` | `index` |
+| A UUID the options refuse                     | `UuidConstraintException`, an `IllegalArgumentException` | `UuidConstraintError`, a `RangeError`  | `UuidConstraintError` | `*ConstraintError` | `UuidError::Constraint` |
+| Which option refused it                       | `exception.constraint()` → `VARIANTS` or `VERSIONS`      | `error.constraint`, `'VARIANTS'` or `'VERSIONS'` | `error.constraint`, `"VARIANTS"` or `"VERSIONS"`, whose type is `Constraint` | `Constraint`, whose text is the field's name: `Variants` or `Versions` | `constraint`, a `Constraint`: `Variants` or `Versions` |
+| The UUID the options refused                  | `exception.uuid()`                                       | `error.uuid`                           | `error.uuid` | `UUID` | `uuid` |
+| A refusal answered without raising, as data   | the arguments of `UuidRefusal`'s `syntax` and `constraint` | `UuidSyntaxRefusal`, its reason a `UuidSyntaxReason`; `UuidConstraintRefusal`, its option a `UuidConstraint` | | | |
+| Octets that are not 16                        | `IllegalArgumentException`                               | `RangeError`                           | `ValueError`, the standard library's | the `error` of `FromBytes` | the `Err` of `Uuid::from_slice`, the crate's |
 
 Every refusal of a text names an index, a refusal for the length among them: the end of a text
 shorter than 36 characters, and 36, the 37th character, of a longer one. The reason, the index and
 the option are the same in every port, and the message is each port's own.
 [`answers.md`](answers.md) gives the rules that make them so.
+
+Either refusal is a `UuidError`, a `ValueError`, in the Python as proposed.
+
+## What is proposed
+
+The types are decided: `uuid.UUID` of Python's standard library, `uuid.UUID` of Go's, which is new
+in Go 1.27, and the `uuid` crate's `Uuid` in Rust, whose standard library has none. Each holds any
+128 bits with nothing lost. The rest is proposed.
+
+**What the host answers rightly, and what it does not.** A yes is an answer that was right for every
+accepted case of the suite, with Python 3.11, 3.14 and 3.15, Go 1.27.5, and the crate at 1.6.0,
+1.26.1 and 1.29.3.
+
+| Question | Python | Go | Rust |
+| --- | --- | --- | --- |
+| Reading a text | no: it takes braces, `urn:uuid:`, no hyphens, hyphens anywhere, and `0x` or `_` among the digits | no: it takes braces, `urn:uuid:` and no hyphens | no: the same three as Go |
+| Writing it | yes | yes | yes |
+| The order | yes | yes | yes |
+| The variant | by strings of its own | none | by names of its own |
+| The version | yes, and `None` outside the IETF variant | none | no: it answers one in every variant |
+| The time | no: `time` answers a number in every variant and version | none | no: `get_timestamp` answers in every variant, and wrongly before 1970 |
+| 16 octets to a UUID | yes: 15 and 17 are refused | no: a conversion of 15 panics, and one of 17 drops the last in silence | yes: 15 and 17 are refused |
+
+**The Python.**
+
+- A text is a `str`, and an index counts code points. No read takes `bytes`, which is a `TypeError`,
+  so the port declares that it lacks `octets`. It asks the cases of a lone surrogate, since a `str`
+  holds one.
+- An option is unset where it is `None`. An empty list is one that admits nothing, and is refused.
+- The exact time is an `int` of nanoseconds. A `datetime` keeps six places of a second, where a
+  version 1 has seven, and ends at the year 9999, where a version 7 goes to 10889.
+- `uuid.NIL` and `uuid.MAX` are new in Python 3.14, and the oldest that the port admits is 3.11. So
+  it has its own.
+
+**The Go.**
+
+- A text is a `string`, which holds any bytes, and an index counts bytes. One read serves a text and
+  its octets. The port asks the cases of `octets`, and declares that it lacks `lone_surrogates`.
+- An option is unset where its slice is `nil`. One that is empty and not `nil` admits nothing, and
+  is refused. The two are told apart by `== nil`, and not by `len`.
+- The exact time is a `time.Time`, which holds every one. Its `UnixNano` does not: it is right from
+  1678 to 2262 alone, so a reader of the suite works from `Unix` and `Nanosecond`. Its `UnixMilli`
+  rounds toward the past, as the library does.
+- The package is proposed as `uuids`, in the module `github.com/ltr8-io/ltr8-uuid-go`. Its caller
+  imports the standard library's `uuid` too, and of two packages named `uuid` one has to be renamed
+  at each import.
+
+**The Rust.**
+
+- A text is anything that gives its bytes, a `str` or bytes that may be no UTF-8, and an index
+  counts bytes. One read serves both. The port asks the cases of `octets`, and declares that it
+  lacks `lone_surrogates`.
+- An option is unset where the builder is not given it. An empty list is one that admits nothing,
+  and is refused. A version is a `u8`, which cannot be given three that the suite refuses; the
+  contract's section The options says what the reader does with them.
+- The exact time is an `i128` of nanoseconds. A version 7 goes past an `i64`.
+- `Variant` is the library's, and not the crate's of the same name, whose names are RFC 4122's.
+- The oldest crate is 1.6.0, the first whose `Uuid::max()` needs no flag. The newest that says it
+  builds on Rust 1.85 is 1.26.1, since 1.27.0 asks for 1.89. Cargo picks it by itself where
+  `Cargo.toml` has the 2024 edition and `rust-version = "1.85"`, and the port's `Cargo.lock` keeps
+  it.
 
 ## What no port has
 

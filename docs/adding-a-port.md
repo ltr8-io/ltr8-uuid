@@ -2,6 +2,12 @@
 
 A port is the library in another language: the same questions, answered in that language's idiom.
 
+A new port is written from this repository: the contract,
+[`conformance/cases/README.md`](../conformance/cases/README.md), the cases beside it,
+[`answers.md`](answers.md), [`surface.md`](surface.md) and [`differences.md`](differences.md). No
+port is the reference, and no answer is taken from another port's code. A question that these do not
+answer is an issue here, and is answered here for every port.
+
 ## Before any code
 
 1. **An issue here, labelled `new port`.**
@@ -10,15 +16,23 @@ A port is the library in another language: the same questions, answered in that 
    new one: it parses strictly itself, answers with the platform's type, and adds what the type
    lacks as functions over it. An immutable type is preferred. Where the platform has none, or its
    type cannot hold any 128 bits with nothing lost, the port defines its own. List also where the
-   platform's type reads text the RFC refuses or orders differently from the octets: the port
-   answers those questions itself. The library makes no UUID, so a port needs no clock, no random
-   numbers and no hash. It is the port's first design decision and goes in its `CLAUDE.md`.
-3. **The names**, in the language's idiom, as a column of [`surface.md`](surface.md). The
-   questions are fixed; a method, a function, a builder or a record is the language's choice.
-4. **What it will not have**, and why, as entries of [`differences.md`](differences.md).
-
-No port is the reference. A new port is written to RFC 9562, and reads the existing ports for how
-each answers a question in its idiom.
+   platform's type reads text the RFC refuses, orders differently from the octets, or answers a
+   version or a time that [`answers.md`](answers.md) does not: the port answers those questions
+   itself. The library makes no UUID, so a port needs no clock, no random numbers and no hash. It is
+   the port's first design decision and goes in its `CLAUDE.md`.
+3. **How it refuses.** A read refuses with a typed error that carries a stable reason and an index,
+   or the option broken. A language that raises has a typed exception, and one that does not returns
+   the error: a `Result` in Rust, an `error` in Go. The reason, the index and the option are the
+   contract between ports; the message is the port's own. Beside that read a port may have one that
+   answers nothing where it refuses, and one that answers a boolean.
+4. **What a text is**, and what an index counts: characters, code units or bytes. Every character
+   before a refusal's index is ASCII, so the index is the same in each.
+5. **The names**, in the language's idiom, as a column of [`surface.md`](surface.md). The
+   questions are fixed; a method, a function, a builder or a record is the language's choice. A port
+   need not have an entry point for every row, and an empty cell says that it has none. A column
+   marked as a proposal is a start and not a ruling: the port changes it here where the language
+   asks for another name.
+6. **What it will not have**, and why, as entries of [`differences.md`](differences.md).
 
 ## The repository
 
@@ -27,10 +41,13 @@ each answers a question in its idiom.
 - a `CLAUDE.md` of its own: its build, the checks before a pull request, its conventions, its
   invariants each with the test that holds it, and its release steps. It says the port is managed
   from here. A worker on the port reads that and not this repository's.
-- no runtime dependency.
+- no runtime dependency. Rust is the exception: its port depends on the `uuid` crate alone, for the
+  value the language has no type for.
 - a `README.md` with the siblings' sections, Issues and contributions and the Licence's copyright
   line among them, and a `CONTRIBUTING.md` that points here.
 - the `LICENSE` every ltr8 repository carries, and a `NOTICE`.
+- a `CHANGELOG.md`, of what each version changed for its users. It names no version until the owner
+  has agreed one.
 - CI on the oldest runtime the package admits and on the newest released line.
 
 The repository is created with the siblings' settings, on the owner's word: public, Apache-2.0,
@@ -40,14 +57,38 @@ repository's.
 
 ## Joining the suite
 
-An adapter under `conformance/`, as [`conformance/README.md`](../conformance/README.md)
-describes. A port is one of the ports when the suite passes against the others, every difference
-being an entry of `differences.md`.
+The port has a test that reads every case of [`conformance/cases/`](../conformance/cases/) and asks
+it of the library, its reader. [`conformance/cases/README.md`](../conformance/cases/README.md) is
+all that its author needs.
+
+- It reads the suite at a commit of this repository, pinned by its full SHA in the port. A script of
+  the port fetches it, in CI as on a desk. A suite that was not fetched fails the test.
+- It skips no case but those of a capability the port declares it lacks. The declaration is a row of
+  [`differences.md`](differences.md), Capability declarations.
+- A wrong answer planted in a copy of the cases is shown to fail it. `ltr8cases.py plant` makes the
+  copy, and the contract's section The tools has the command.
+- The port's own tests hold what no case states:
+  - 15 octets and 17 are no UUID, where the port makes one from octets of any number. A host's own
+    conversion may drop the 17th and say nothing;
+  - an option whose list names a thing twice, which admits what it would named once, and one that
+    holds what is no variant or no whole number, where the language lets a caller write it;
+  - a read of a range of a larger text, where the port has one: what stands before and after the
+    range changes no answer, and an index counts from the start that `surface.md` says;
+  - an answer that is the host's own, such as the text or the order. The suite holds it through the
+    reader, and a test names it, so that a host that changes it is found.
+
+A port is one of the ports when its reader passes every case it is asked, and every difference is
+an entry of `differences.md`. The comparison of ports that
+[`conformance/README.md`](../conformance/README.md) describes is not written, and a new port writes
+no adapter for it.
 
 ## Joining the project
 
-1. A release candidate through a trusted publisher where the registry has one, with no token
-   stored anywhere, approved by the owner.
-2. Its row in `README.md`, its row in `CLAUDE.md`'s table of ports, its option in the issue form,
-   and its label `port: <language>`.
-3. The release that aligns it: the current project version ([`releasing.md`](releasing.md)).
+1. Its column in [`surface.md`](surface.md), with its mark as a proposal gone, its row in
+   `README.md`'s table and in each of `CLAUDE.md` and [`releasing.md`](releasing.md), and its option
+   in the issue form.
+2. A release candidate through a trusted publisher where the registry has one, with no token stored
+   anywhere, approved by the owner. A Go module has no candidate: its tag is as public and as
+   lasting as a release's.
+3. The release that aligns it, on the owner's word: the current project version
+   ([`releasing.md`](releasing.md)). While none is released, it joins the first.
