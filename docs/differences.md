@@ -54,9 +54,10 @@ None.
   points. The Rust has one read of a text and of octets, and counts bytes. Every character before a
   refusal's index is ASCII, so the number is the same in each.
 - **A part of a larger text is read as each language reads one.** The Java takes `from` and `to`,
-  and refuses a range that is not within the text. The Python takes `pos` and `endpos`, and holds
-  them to the text as its `re` does. In both an index counts from the start of the whole text. The
-  Rust takes a slice, whose start an index counts from. The TypeScript has no read of a part.
+  and refuses a range that is not within the text. The Python takes `pos` and `endpos`, as its `re`
+  does, and holds each to the text where it is outside it. In both an index counts from the start of
+  the whole text. The Rust takes a slice, whose start an index counts from. The TypeScript has no
+  read of a part.
 - **Some entry points are not in every port**, and no answer of the suite needs one.
   - A refusal as data, with nothing raised: the Java, the TypeScript and the Rust, whose `Result`
     holds it, have one. The Python raises a refusal, and has beside that a read that answers `None`.

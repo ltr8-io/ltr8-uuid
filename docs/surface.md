@@ -119,8 +119,9 @@ A yes is an answer that was right for every accepted case of the suite, with Pyt
 - A text is a `str`, and an index counts code points. No read takes `bytes`, which is a `TypeError`,
   so the port declares that it lacks `octets`. It asks the cases of a lone surrogate, since a `str`
   holds one.
-- `pos` and `endpos` are passed by place or by name, and each is held to the text, as `re` holds
-  them, so neither is out of range. The whole part that they give has to be a UUID.
+- `pos` and `endpos` are passed by place or by name. A negative one is 0 and one past the text is
+  its end, as `re` has it, so neither is out of range, however large. The whole part that they give
+  has to be a UUID.
 - A wrong type is a `TypeError` from every read, also from one that answers `None` or a boolean.
 - An option is unset where it is `None`. An empty list is one that admits nothing, and is refused. A
   list is any iterable but a `str` or `bytes`. A variant that is none or a version that is not 0 to
