@@ -18,6 +18,8 @@ body:
       options:
         - Java (io.ltr8:ltr8-uuid)
         - TypeScript (@ltr8/uuid)
+        - Python (ltr8-uuid on PyPI)
+        - Rust (ltr8-uuid on crates.io)
     validations:
       required: true
   - type: textarea
