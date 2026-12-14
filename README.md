@@ -9,8 +9,7 @@ repository is the project's hub, and holds what the ports share and none of them
 the conformance suite and the versions, for every language. The documentation of the ltr8
 libraries is published at https://ltr8.io.
 
-The project is being set up. Nothing is released. The Java's implementation is merged in its
-repository, and the TypeScript's is not.
+The project is being set up. Both ports hold a first implementation, and nothing is released.
 
 ## What the library answers
 
@@ -22,7 +21,8 @@ The first version reads, writes and inspects a UUID, and makes none.
   defines its own. The answers are the same in every port, and the type is each port's.
 - **One text form is read**: the 36 characters of RFC 9562, groups of 8, 4, 4, 4 and 12
   hexadecimal digits separated by hyphens, the digits in either case. Braces, a `urn:uuid:`
-  prefix and the 32 digits without hyphens are refused.
+  prefix and the 32 digits without hyphens are refused. Its form bounds it, so no option limits the
+  length of a text: no port reads past the 36th character.
 - **It is written back** in that form, and converted to and from its 16 octets.
 - **A parser may admit some variants and versions alone**, and refuses a UUID of another, naming
   the option that refuses it. A list of variants or versions admits what it holds, so an empty one

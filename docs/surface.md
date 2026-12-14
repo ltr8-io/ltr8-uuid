@@ -9,8 +9,7 @@ The questions are those of the first version, which the owner has ruled on: the 
 writes and inspects a UUID, and makes none. Before a port's first version its names are free;
 after it, a rename is a major version.
 
-The Java's implementation is merged, and its names here are those of its sources. The
-TypeScript's is written apart from its repository, and is moved there when the library is.
+The names are those of each port's first implementation.
 
 A name that is the platform's own is marked so: the port adds no member where its platform
 already answers rightly, and holds that answer with a test.
@@ -37,7 +36,9 @@ already answers rightly, and holds that answer with a test.
 | A read that answers whether the text is a UUID's      | `Uuids.isValid(text)`                                      | `isValidUuid(text)`                              |
 | A read of the octets of a text                        | `Uuids.parse(octets, from, to)`, and its `tryParse` and `isValid` | `parseUuid(octets)`, and its `tryParseUuid` and `isValidUuid`, of a `Uint8Array` |
 | A read of a range of a larger text                    | `Uuids.parse(text, from, to)`, and its `tryParse` and `isValid` |                                             |
-| Why and where a text is refused, answered without raising | `Uuids.parse(text, value, refusal)` and `parser.reader(value, refusal)`, with a `UuidRefusal` |              |
+| Why and where a text is refused, answered without raising | `Uuids.parse(text, value, refusal)` and `parser.reader(value, refusal)`, with a `UuidRefusal` | `uuidRefusal(text)`, `parser.refusal(text)` → a `UuidRefusal`, frozen data, or `undefined` |
+| The refusal that raises as `parse` does               | `UuidRefusal.throwing()`                                   |                                                  |
+| What makes the value, the caller's own; and the two bound once | `UuidValue`; `UuidReader`, its `read` of text, a range and octets |                                  |
 
 ## A parser of some variants and versions
 
@@ -48,7 +49,7 @@ already answers rightly, and holds that answer with a test.
 | Its reads                                        | `parser.parse`, `tryParse`, `isValid`, of text, a range and octets      | `parser.parse`, `tryParse`, `isValid`, of a string and of octets |
 | The judgement of a value by the options          | `parser.violation(uuid)` → `Optional<Constraint>`                       | `parser.violation(uuid)` → a constraint or `undefined`  |
 | Its options                                      | `parser.variants()`, `parser.versions()`                                | `parser.options` → `{ variants, versions }`             |
-| Options judged without a parser                  | `builder.validate(refusal)`, a call for each violation                  | `uuidOptionViolations(options)` → a list                |
+| Options judged without a parser                  | `builder.validate(refusal)`, a call of a `UuidOptionRefusal` for each violation | `uuidOptionViolations(options)` → a list of `UuidOptionViolation`: `rule`, a `UuidOptionRule`, `option`, a `UuidOption` |
 | Options no parser has                            | `IllegalArgumentException` from `build()`                               | `RangeError` from `uuidParser`                          |
 
 ## What the bits mean
@@ -60,7 +61,7 @@ already answers rightly, and holds that answer with a test.
 | The version, 0 to 15, in the IETF variant alone   | `Uuids.version(uuid)` → `OptionalInt`, empty for any other variant | `uuidVersion(uuid)` → `number`, `undefined` for any other variant          |
 | The timestamp field as the RFC lays it out        | `Uuids.timestampField(uuid)` → `OptionalLong`                      | `uuidTimestampField(uuid)` → `bigint` or `undefined`                       |
 | The time, in whole milliseconds from 1970         | `Uuids.unixMillis(uuid)` → `OptionalLong`                          | `uuidEpochMilliseconds(uuid)` → `number` or `undefined`                    |
-| The time, exactly                                 | `Uuids.timestampInstant(uuid)` → `Optional<Instant>`               | `uuidTimestamp(uuid)` → `{ epochMilliseconds, epochNanoseconds }` or `undefined` |
+| The time, exactly                                 | `Uuids.timestampInstant(uuid)` → `Optional<Instant>`               | `uuidTimestamp(uuid)` → a `UuidTimestamp`, `{ epochMilliseconds, epochNanoseconds }`, or `undefined` |
 
 The TypeScript's exact time is the two counts a `Date` and a `Temporal.Instant` are made from, a
 number and a `bigint`, under `Temporal`'s own property names: a `Date` cannot hold 100
@@ -76,6 +77,8 @@ nanoseconds, and the oldest Node the port admits has no `Temporal`.
 | Where                                         | `exception.index()`                                      | `error.index`                          |
 | A UUID the options refuse                     | `UuidConstraintException`, an `IllegalArgumentException` | `UuidConstraintError`, a `RangeError`  |
 | Which option refused it                       | `exception.constraint()` → `VARIANTS` or `VERSIONS`      | `error.constraint`, `'VARIANTS'` or `'VERSIONS'` |
+| The UUID the options refused                  | `exception.uuid()`                                       | `error.uuid`                           |
+| A refusal answered without raising, as data   | the arguments of `UuidRefusal`'s `syntax` and `constraint` | `UuidSyntaxRefusal`, its reason a `UuidSyntaxReason`; `UuidConstraintRefusal`, its option a `UuidConstraint` |
 | Octets that are not 16                        | `IllegalArgumentException`                               | `RangeError`                           |
 
 Every refusal of a text names an index, a refusal for the length among them: the end of a text
