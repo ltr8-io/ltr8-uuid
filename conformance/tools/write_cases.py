@@ -374,6 +374,37 @@ def octets(w: Writer) -> None:
         w.read(cases, "octets", "after", octets=base + bad)
         w.read(cases, "octets", "short", octets=base[:20] + bad)
 
+    def add(group: str, *texts: bytes, options=None) -> None:
+        for text in texts:
+            w.read(cases, "octets", group, octets=text, options=options)
+
+    # An octet that continues no character, in place of each and before each: a count of characters
+    # passes over it, so that the second would be of 36.
+    for at in range(LENGTH):
+        add("placed", base[:at] + b"\xbf" + base[at + 1 :])
+    for at in range(LENGTH):
+        add("added", base[:at] + b"\x80" + base[at:])
+    add("alone", b"\x80", b"\xff", b"\xc3", b"\xe2\x82", b"\xf0\x9f\x98")
+    add("alone", b"\xbf" * LENGTH, b"\xbf" * (LENGTH + 1), b"\xff" * LENGTH, b"\xc3" * LENGTH)
+    # One that begins a character and is not continued to its end, where the text ends.
+    for cut in [b"\xc3", b"\xe2\x82", b"\xf0\x9f\x98"]:
+        add("cut", base[:8] + cut, base[: LENGTH - len(cut)] + cut, base + cut)
+    # A whole character beyond ASCII beside a fault, in texts of 36 octets and of 36 characters.
+    for whole in ("\u00e9".encode(), "\U0001f600".encode()):
+        n = len(whole)
+        add("whole", whole + b"\xbf" + base[n + 1 :], whole + b"\xbf" + base[1:])
+        add("whole", b"\xbf" + whole + base[n + 1 :], base[:8] + whole + b"\xff" + base[9:])
+        add("whole", base[: LENGTH - 1 - n] + whole + b"\xbf", base[:-1] + whole + b"\xbf")
+        add("whole", base + whole + b"\xbf", base + b"\xbf" + whole)
+    # A fault in ASCII beside one that is not, refused for the first from the left.
+    add("order", b"g" + base[1:-1] + b"\xff", b"\xff" + base[1:-1] + b"g", b"{" + base + b"\xff")
+    add("order", base[:8] + b"\xbf" + base[8:] + b"}", base[:13] + b"0" + base[14:] + b"\xbf")
+    add("order", base.replace(b"-", b"") + b"\xff", base[:-1] + b"\n\xff", base + b"\n\xff")
+    add("order", base + b"\xff" + base, base[:-1] + b"-\xbf", base[:-1] + b"\xbf-")
+    # The form is judged before an option, whether or not the option admits the UUID.
+    for options in ({"versions": [1]}, {"versions": [7]}, {"variants": ["RESERVED_FUTURE"]}):
+        add("options", base + b"\xbf", base[:-1] + b"\xbf", options=options)
+
 
 def variants(w: Writer) -> None:
     cases = w.family(

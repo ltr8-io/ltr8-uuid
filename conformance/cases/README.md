@@ -303,9 +303,11 @@ whose input is octets that are no UTF-8 holds `octets`. Every accepted case hold
   a refusal's index is ASCII, and the index is the same counted in code points, UTF-16 units or
   octets. An octet beyond ASCII is never a digit nor a hyphen.
 - **A port whose string is octets**, as Go's is, or whose read takes either, as a read in Rust may,
-  has one read for a text and its octets, and asks it both. Each octet is judged alone. So the
-  octets `eda080`, the three that UTF-8 would give a surrogate, are refused at the first of them, as
-  any other octet beyond ASCII is. They are no lone surrogate, which has no octets (Text values).
+  has one read for a text and its octets, and asks it both. Each octet is judged alone, and is one
+  of the 36, whether it begins a character, continues one or does neither. So the octets `eda080`,
+  the three that UTF-8 would give a surrogate, are refused at the first of them, as any other octet
+  beyond ASCII is. They are no lone surrogate, which has no octets (Text values). An octet of any
+  kind after 36 that are in place is refused for `LENGTH` at 36.
 - **Writing** gives RFC 9562's form in lower case.
 
 ## The reasons
@@ -382,7 +384,7 @@ for `LENGTH` at index 36 without its 37th character or any later one being read.
 
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
-| `octets` | 42 | it reads no octets |
+| `octets` | 165 | it reads no octets |
 | `lone_surrogates` | 2 | its string cannot hold a lone surrogate, or is octets |
 
 ## The families
@@ -398,7 +400,7 @@ for `LENGTH` at index 36 without its 37th character or any later one being read.
 | [`grammar`](grammar.json) | 452 | Each of the 36 places given characters it does not take | RFC 9562 section 4 |
 | [`lengths`](lengths.json) | 47 | Every prefix of a UUID, and texts longer than 36 characters | RFC 9562 section 4; `docs/answers.md`, A refusal |
 | [`module-tables`](module-tables.json) | 24 | Refusals and reads first stated as one port's test tables; no port is the reference, and each answer is derived as every other case's | as each case's |
-| [`octets`](octets.json) | 42 | Octets that are no UTF-8, in a digit's place, a hyphen's and after the 36th | RFC 9562 section 4 |
+| [`octets`](octets.json) | 165 | Octets that are no UTF-8: in each place, alone, cut short where the text ends and after the 36th, beside a whole character beyond ASCII, beside a fault in ASCII, and under options | RFC 9562 section 4 |
 | [`options`](options.json) | 114 | `variants` and `versions`, alone and together, after a syntax refusal, and refused, empty among them | this README |
 | [`rfc-examples`](rfc-examples.json) | 16 | Section 4's example, Appendix A's and B's test vectors, the Nil and Max UUIDs, the namespace IDs of RFC 4122 | RFC 9562 sections 4, 5.9, 5.10, Appendices A and B |
 | [`sampled`](sampled.json) | 400 | Random UUIDs in random case, and each with one character changed, removed or added | as each case's |
@@ -406,7 +408,7 @@ for `LENGTH` at index 36 without its 37th character or any later one being read.
 | [`variants`](variants.json) | 75 | The variant of each first digit `1` to `f` of the fourth group | RFC 9562 section 4.1, Table 1 |
 | [`versions`](versions.json) | 48 | Each version 1 to 8 in each digit of the IETF variant | RFC 9562 section 4.2 |
 | [`writes`](writes.json) | 32 | 16 octets written as text, the high bit of the first and the ninth octet each set and clear | RFC 9562 section 4 |
-| Total | 1,690 | | |
+| Total | 1,813 | | |
 
 Every verdict and every value in the suite is computed twice: by `../tools/write_cases.py`'s own
 scan, written from this README, and by a regular expression written from RFC 9562 section 4 with
