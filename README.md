@@ -45,7 +45,7 @@ right: the order in which text is refused, and where RFC 9562 contradicts itself
 | Java       | [ltr8-uuid-java](https://github.com/ltr8-io/ltr8-uuid-java)             | `io.ltr8:ltr8-uuid`               | nothing  | Java 21                       |
 | TypeScript | [ltr8-uuid-typescript](https://github.com/ltr8-io/ltr8-uuid-typescript) | `@ltr8/uuid`                      | nothing  | Node 24, or a current browser |
 | Python     | [ltr8-uuid-python](https://github.com/ltr8-io/ltr8-uuid-python)         | `ltr8-uuid`                       | nothing  | Python 3.11                   |
-| Go         | [ltr8-uuid-go](https://github.com/ltr8-io/ltr8-uuid-go)                 | `github.com/ltr8-io/ltr8-uuid-go` | nothing  | Go 1.27                       |
+| Go         | [ltr8-uuid-go](https://github.com/ltr8-io/ltr8-uuid-go)                 | `ltr8.io/uuid` | nothing  | Go 1.27                       |
 | Rust       | [ltr8-uuid-rust](https://github.com/ltr8-io/ltr8-uuid-rust)             | `ltr8-uuid`                       | nothing  | Rust 1.85                     |
 
 This table is the record of what is released, and is changed with each release. Each port's

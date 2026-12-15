@@ -145,7 +145,7 @@ A yes is an answer that was right for every accepted case of the suite, with Pyt
 - The exact time is a `time.Time`, which holds every one. Its `UnixNano` does not: it is right from
   1678 to 2262 alone, so a reader of the suite works from `Unix` and `Nanosecond`. Its `UnixMilli`
   rounds toward the past, as the library does.
-- The package is `uuids`, in the module `github.com/ltr8-io/ltr8-uuid-go`. Its caller imports the
+- The package is `uuids`, in the module `ltr8.io/uuid`. Its caller imports the
   standard library's `uuid` too, and of two packages named `uuid` one has to be renamed at each
   import. `uuid.Parse` and `uuids.Parse` have one signature, so a name that lacks its `s` compiles,
   and takes the read that is not strict.
