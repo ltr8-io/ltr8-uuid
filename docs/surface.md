@@ -78,8 +78,8 @@ nanoseconds, and the oldest Node the port admits has no `Temporal`.
 | Where                                         | `exception.index()`                                      | `error.index`                          | `error.index` | `Index` | `index` |
 | A UUID the options refuse                     | `UuidConstraintException`, an `IllegalArgumentException` | `UuidConstraintError`, a `RangeError`  | `UuidConstraintError` | `*ConstraintError` | `UuidError::Constraint` |
 | Which option refused it                       | `exception.constraint()` → `VARIANTS` or `VERSIONS`      | `error.constraint`, `'VARIANTS'` or `'VERSIONS'` | `error.constraint`, `"VARIANTS"` or `"VERSIONS"`, whose type is `Constraint` | `Constraint`, whose text is the field's name: `Variants` or `Versions` | `constraint`, a `Constraint`: `Variants` or `Versions` |
-| The UUID the options refused                  | `exception.uuid()`                                       | `error.uuid`                           | `error.uuid` | `UUID` | `uuid` |
-| A refusal answered without raising, as data   | the arguments of `UuidRefusal`'s `syntax` and `constraint` | `UuidSyntaxRefusal`, its reason a `UuidSyntaxReason`; `UuidConstraintRefusal`, its option a `UuidConstraint` | | | |
+| The UUID the options refused                  | none: the refusal holds no UUID                          | `error.uuid`                           | `error.uuid` | `UUID` | `uuid` |
+| A refusal answered without raising, as data   | the arguments of `UuidRefusal`'s `syntax` and `constraint`, both required; `UuidRefusal.of(syntax, constraint)` takes one function for each | `UuidSyntaxRefusal`, its reason a `UuidSyntaxReason`; `UuidConstraintRefusal`, its option a `UuidConstraint` | | | |
 | Octets that are not 16                        | `IllegalArgumentException`                               | `RangeError`                           | `ValueError`, the standard library's | the `error` of `FromBytes` | the `Err` of `Uuid::from_slice`, the crate's |
 
 Every refusal of a text names an index, a refusal for the length among them: the end of a text
