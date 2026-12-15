@@ -34,7 +34,7 @@ history and release steps. Its issues are here.
 | Java       | `../ltr8-uuid-java`       | `ltr8-io/ltr8-uuid-java`       | `io.ltr8:ltr8-uuid`, Maven Central             |
 | TypeScript | `../ltr8-uuid-typescript` | `ltr8-io/ltr8-uuid-typescript` | `@ltr8/uuid`, npm                              |
 | Python     | `../ltr8-uuid-python`     | `ltr8-io/ltr8-uuid-python`     | `ltr8-uuid`, PyPI                              |
-| Go         | `../ltr8-uuid-go`         | `ltr8-io/ltr8-uuid-go`         | `github.com/ltr8-io/ltr8-uuid-go`, a Go module |
+| Go         | `../ltr8-uuid-go`         | `ltr8-io/ltr8-uuid-go`         | `ltr8.io/uuid`, a Go module |
 | Rust       | `../ltr8-uuid-rust`       | `ltr8-io/ltr8-uuid-rust`       | `ltr8-uuid`, crates.io                         |
 
 A new port's directory is `../ltr8-uuid-<language>` and its repository

@@ -19,7 +19,7 @@ body:
         - Java (io.ltr8:ltr8-uuid)
         - TypeScript (@ltr8/uuid)
         - Python (ltr8-uuid on PyPI)
-        - Go (github.com/ltr8-io/ltr8-uuid-go)
+        - Go (ltr8.io/uuid)
         - Rust (ltr8-uuid on crates.io)
     validations:
       required: true
