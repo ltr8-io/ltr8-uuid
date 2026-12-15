@@ -24,7 +24,8 @@ The first version reads, writes and inspects a UUID, and makes none.
 - **One text form is read**: the 36 characters of RFC 9562, groups of 8, 4, 4, 4 and 12
   hexadecimal digits separated by hyphens, the digits in either case. Braces, a `urn:uuid:`
   prefix and the 32 digits without hyphens are refused. Its form bounds it, so no option limits the
-  length of a text: no port reads past the 36th character.
+  length of a text: the first 37 characters fix a refusal's verdict, reason and index, and a port
+  may read the rest to state the text's length in code points.
 - **It is written back** in that form, and converted to and from its 16 octets.
 - **A parser may admit some variants and versions alone**, and refuses a UUID of another, naming
   the option that refuses it. A list of variants or versions admits what it holds, so an empty one
