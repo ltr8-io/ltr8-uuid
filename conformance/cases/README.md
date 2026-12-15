@@ -390,7 +390,8 @@ that is its refusal. Three cases list one, `options.refused.2`, `options.refused
 cannot hold, as cases run and not skipped, and asserts their number.
 
 No option is of the text's length. The form bounds it at 36 characters, and a longer text is refused
-for `LENGTH` at index 36 without its 37th character or any later one being read.
+for `LENGTH` at index 36: its first 37 characters fix the verdict, the reason and the index, and a
+port may read the rest to state the text's length in code points.
 
 ## The capabilities
 
