@@ -163,9 +163,10 @@ unless this README says otherwise for the format. Most texts are ASCII, where ev
 length an option states of the value counts the value's own unit, which this README names for the
 option.
 
-A length an option states of the text is the number of octets of its UTF-8, in every port. A lone
-surrogate, which has no UTF-8, counts three, and a surrogate pair four. Where the input is `octets`,
-the length is their number.
+A length an option states of the text counts its code points too, in every port. A lone surrogate
+counts one, and a surrogate pair one. Where the input is `octets`, each well-formed character counts
+one, and so does each maximal subpart of a sequence that is no UTF-8, the one U+FFFD that Unicode
+section 3.9 substitutes for it. This format has no such option (The options).
 
 ## Judging a case
 
