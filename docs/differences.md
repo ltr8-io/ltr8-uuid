@@ -30,7 +30,8 @@ None.
   so the three ports answer with them and add what they lack: the static members of `Uuids` in Java,
   and functions over a `uuid.UUID` in Python and Go. The first two are immutable, and Go's is an
   array, which an assignment copies. Rust's standard library has no UUID type, and its port answers
-  with the `uuid` crate's `Uuid`, the one dependency a port has. JavaScript has no UUID type: its
+  with the `uuid` crate's `Uuid`, the one dependency outside the ltr8 family that a port has.
+  JavaScript has no UUID type: its
   `crypto.randomUUID` answers text. The TypeScript's `Uuid` is the lower-case text under a branded
   type that only `parseUuid` and `uuidFromBytes` produce, so it is compared with `===`, is the key
   of a `Map` as it stands, and orders as a string in the order of its octets.

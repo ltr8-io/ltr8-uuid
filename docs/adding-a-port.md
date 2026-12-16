@@ -41,8 +41,9 @@ answer is an issue here, and is answered here for every port.
 - a `CLAUDE.md` of its own: its build, the checks before a pull request, its conventions, its
   invariants each with the test that holds it, and its release steps. It says the port is managed
   from here. A worker on the port reads that and not this repository's.
-- no runtime dependency. Rust is the exception: its port depends on the `uuid` crate alone, for the
-  value the language has no type for.
+- runtime dependencies of the ltr8 family alone, such as ltr8-unicode-units, which counts a
+  refused text's length in code points. Rust is the exception: its port may depend on the `uuid`
+  crate, for the value the language has no type for.
 - a `README.md` with the siblings' sections, Issues and contributions and the Licence's copyright
   line among them, and a `CONTRIBUTING.md` that points here.
 - the `LICENSE` every ltr8 repository carries, and a `NOTICE`.
