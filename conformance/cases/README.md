@@ -11,6 +11,15 @@ A port reads the suite at a hub commit it pins, or from a checkout the hub's che
 
 The cases are written to version 2 of the case format.
 
+## The limits
+
+A limit is a refusal that no option moves, by the owner's rule of 2026-12-16
+(ltr8-io-standards `docs/limits.md`): its receiver must store the value another way, or use
+another reader. A case refused for a limit states its refusal as any other, and a reader maps
+this list onto its port's kind of refusal.
+
+No refusal of this library is a limit.
+
 <!-- common: begin -->
 ## The version
 
