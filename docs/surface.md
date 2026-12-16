@@ -72,12 +72,12 @@ nanoseconds, and the oldest Node the port admits has no `Temporal`.
 
 | Question                                      | Java                                                     | TypeScript                             | Python | Go | Rust |
 | --------------------------------------------- | -------------------------------------------------------- | -------------------------------------- | --- | --- | --- |
-| Text that is no UUID is refused               | `UuidSyntaxException`, an `IllegalArgumentException`     | `UuidSyntaxError`, a `SyntaxError`     | `UuidSyntaxError` | `*ParseError` | `UuidError::Syntax` |
+| Text that is no UUID is refused               | `UuidSyntaxException`, an `IllegalArgumentException`     | `UuidSyntaxError`, a `SyntaxError`     | `UuidSyntaxError` | `*SyntaxError` | `UuidParserError::Syntax` |
 | Why                                           | `exception.reason()` → `UuidSyntaxException.Reason`      | `error.reason`, one of three strings   | `error.reason`, whose type is `Reason` | `Reason` | `reason`, a `Reason` |
 | The three reasons                             | `LENGTH`, `SEPARATOR`, `DIGIT`                           | the same three, as strings             | the same three, as strings | `ReasonLength`, `ReasonSeparator`, `ReasonDigit`, whose text is the suite's | `Length`, `Separator`, `Digit` |
 | Where                                         | `exception.index()`                                      | `error.index`                          | `error.index` | `Index` | `index` |
-| A UUID the options refuse                     | `UuidConstraintException`, an `IllegalArgumentException` | `UuidConstraintError`, a `RangeError`  | `UuidConstraintError` | `*ConstraintError` | `UuidError::Constraint` |
-| Every refusal of a parse | `UuidParserException`, sealed and abstract, an `IllegalArgumentException`: a `UuidSyntaxException` or a `UuidConstraintException`, and no other; a `switch` over it needs no default | | | | |
+| A UUID the options refuse                     | `UuidConstraintException`, an `IllegalArgumentException` | `UuidConstraintError`, a `RangeError`  | `UuidConstraintError` | `*ConstraintError` | `UuidParserError::Constraint` |
+| Every refusal of a parse | `UuidParserException`, sealed and abstract, an `IllegalArgumentException`: a `UuidSyntaxException` or a `UuidConstraintException`, and no other; a `switch` over it needs no default | | `UuidParserError`, a `ValueError`: a `UuidSyntaxError` or a `UuidConstraintError`, and no other | `ParserError`, an interface that `*SyntaxError` and `*ConstraintError` alone implement, the target of `errors.As`; a type switch over it has a `default` | `UuidParserError`, the enum of `Syntax` and `Constraint`, `#[non_exhaustive]`, so a `match` on it has an arm for the rest |
 | Which option refused it                       | `exception.constraint()` → `VARIANTS` or `VERSIONS`      | `error.constraint`, `'VARIANTS'` or `'VERSIONS'` | `error.constraint`, `"VARIANTS"` or `"VERSIONS"`, whose type is `Constraint` | `Constraint`, whose text is the field's name: `Variants` or `Versions` | `constraint`, a `Constraint`: `Variants` or `Versions` |
 | The UUID the options refused                  | none: the refusal holds no UUID                          | none                                   | none | none | none |
 | A refusal answered without raising, as data   | the arguments of `UuidRefusal`'s `syntax` and `constraint`, both required; `UuidRefusal.of(syntax, constraint)` takes one function for each | `UuidSyntaxRefusal`, its reason a `UuidSyntaxReason`; `UuidConstraintRefusal`, its option a `UuidConstraint` | | | |
@@ -88,10 +88,12 @@ shorter than 36 characters, and 36, the 37th character, of a longer one. The rea
 the option are the same in every port, and the message is each port's own.
 [`answers.md`](answers.md) gives the rules that make them so.
 
-Either refusal is a `UuidError`, a `ValueError`, in the Python. In the Rust the two are the members
-of one enum, `UuidError`. It and the enums of the reason and of the option are `#[non_exhaustive]`,
-so a `match` on one has an arm for the rest. In the Go each is a type of its own, a pointer that
-`errors.As` finds, and the UUID beside an error is the zero value.
+Either refusal is a `UuidParserError`, a `ValueError`, in the Python. In the Rust the two are the
+members of one enum, `UuidParserError`. It and the enums of the reason and of the option are
+`#[non_exhaustive]`, so a `match` on one has an arm for the rest. In the Go each is a type of its
+own, a pointer that `errors.As` finds, and each is a `ParserError`, an interface the two alone
+implement; the UUID beside an error is the zero value. A later version may add a kind of refusal, as
+it may a reason, so a caller of the Python, the Go or the Rust keeps a default arm.
 
 ## What the host answers
 
