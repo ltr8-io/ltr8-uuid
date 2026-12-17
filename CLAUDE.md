@@ -14,10 +14,8 @@ this repository for changes and updates the website from them, so what is on `ma
 website's source. The manager does not edit the website: what the website should say is written
 here.
 
-The project is being set up. The first implementations of the Java, the TypeScript, the Python, the
-Go and the Rust are merged in their repositories, and nothing is released. The conformance suite's
-stated cases are written, in `conformance/cases/`, and each port's own test asks them. The
-comparison of ports is not written.
+Every port has released 1.0.0, on 2026-12-17. The conformance suite's stated cases are written, in
+`conformance/cases/`, and each port's own test asks them. The comparison of ports is not written.
 
 The owner has ruled on what the first version answers, and `README.md` states it: the
 platform's own UUID type where it has one, the one text form of RFC 9562, the 16 octets, the
@@ -164,8 +162,8 @@ issue that names ports ends `Refs #N`.
   ecosystem: `-SNAPSHOT` in Maven, `1.0.0-rc.0` on npm.
 - A new port joins at the current `MAJOR.MINOR`, at a patch of its own, normally `.0` and higher
   where its registry already holds that number, once it passes the suite.
-- Where things stand is `README.md`'s table: no project version is released, and the first is
-  1.0.0.
+- Where things stand is `README.md`'s table: the first project version, 1.0.0, is released in every
+  port, and this repository is tagged `v1.0.0`.
 
 ## Contributions
 

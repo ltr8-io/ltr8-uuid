@@ -9,8 +9,8 @@ The questions are those of the first version, which the owner has ruled on: the 
 writes and inspects a UUID, and makes none. Before a port's first version its names are free;
 after it, a rename is a major version.
 
-The names are those of each port's first implementation, and none is released. What goes with the
-names of the Python, the Go and the Rust is below, under Beside the names.
+The names are those of each port's 1.0.0. What goes with the names of the Python, the Go and the
+Rust is below, under Beside the names.
 
 A name that is the platform's own is marked so: the port adds no member where its platform
 already answers rightly, and holds that answer with a test.
