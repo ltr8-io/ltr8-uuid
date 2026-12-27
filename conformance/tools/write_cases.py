@@ -10,6 +10,11 @@ the index are this file's ``scan``, written from the rules ``../cases/README.md`
 ``../../docs/answers.md`` state. A case is written only where the two agree on the verdict and the
 value; a disagreement stops the writer, since one of them is wrong.
 
+A write is ``write_under``: the value spelled by ``uuid``, its text read back by the scan and the
+form, which must give the value, and the value judged by the options as that read judges it. Every
+accepted case's ``written`` is that write under the case's options, and the value of every text
+refused for an option is written again under them and must be refused for the same one.
+
 ``--check`` writes nothing, and exits 1 if a file differs from what this script would write.
 """
 
@@ -166,11 +171,19 @@ class Writer:
                 assert uuid.UUID(verdict.group(0)).int == most << 64 | least
             value = facts(most, least)
             broken = constraint(options or {}, value)
+            # The write of the value read, under all the case's options: the text written where
+            # the read accepts, and the same constraint where the read refuses for one (Refused,
+            # with a constraint, in the contract).
+            again = write_under(most, least, options or {})
             if broken:
+                if again != ("constraint", broken, None):
+                    raise SystemExit(f"{text!r}: refused for {broken}, and written again {again}")
                 case["refused"] = {"constraint": broken}
             else:
+                if again[0] != "written":
+                    raise SystemExit(f"{text!r}: accepted, and its value written again {again}")
                 case["accepted"] = value
-                case["written"] = text_of(most, least)
+                case["written"] = again[1]
         dispute = DISPUTES.get(case["id"])
         if dispute:
             case["dispute"] = dispute
@@ -179,10 +192,20 @@ class Writer:
             cases.append(case)
         return case
 
-    def write(self, cases, family: str, group: str, most: int, least: int):
-        cases.append({"id": self.next_id(family, group), "format": "uuid",
-                      "value": {"octets": f"{most:016x}{least:016x}"},
-                      "written": text_of(most, least)})  # fmt: skip
+    def write(self, cases, family: str, group: str, most: int, least: int, options=None):
+        """A ``value`` case: the UUID of these halves written by the format made with
+        ``options``, answered by the rule of a write."""
+        case = {"id": self.next_id(family, group), "format": "uuid"}
+        if options:
+            case["options"] = options
+        case["value"] = {"octets": f"{most:016x}{least:016x}"}
+        answer = write_under(most, least, options or {})
+        if answer[0] == "written":
+            case["written"] = answer[1]
+        else:
+            case["refused"] = {"constraint": answer[1]}
+        cases.append(case)
+        return case
 
 
 def constraint(options: dict, value: dict) -> str | None:
@@ -192,6 +215,25 @@ def constraint(options: dict, value: dict) -> str | None:
     if "versions" in options and value.get("version") not in options["versions"]:
         return "versions"
     return None
+
+
+def write_under(most: int, least: int, options: dict) -> tuple:
+    """What the format made with ``options`` writes for the UUID of these halves, by the rule of a
+    write (The options, A write): ``("written", text)``, or ``("constraint", name, None)`` for the
+    option the value breaks. Every 128 bits have a text, so no value is refused for a writer's
+    reason; no option bounds a length, so no refusal holds a count. The value is judged as the read
+    of the text it would write is judged, so the text is spelled first and read back."""
+    if not builds(options):
+        raise SystemExit(f"{options}: no parser is made with them, and nothing is written")
+    text = text_of(most, least)
+    # A write appends a text that the same parser reads back as the same value: by the scan, by
+    # the form, and in the one spelling, lower case, whatever the options.
+    if scan(lc.code_points(text)) != ("accepted", most, least) or not FORM.fullmatch(text):
+        raise SystemExit(f"{most:016x}{least:016x}: written {text!r}, which reads back otherwise")
+    if text != text.lower() or len(text) != LENGTH:
+        raise SystemExit(f"{most:016x}{least:016x}: written {text!r}, not the one spelling")
+    broken = constraint(options, facts(most, least))
+    return ("constraint", broken, None) if broken else ("written", text)
 
 
 def builds(options: dict) -> bool:
@@ -227,6 +269,7 @@ def families() -> tuple[list[lc.Family], list[lc.Family]]:
     writes(w)
     module_tables(w)
     sampled(w)
+    writing_options(w)
     disputed = [lc.Family(name, f"The cases of {name} on which a port and the suite disagree.", cases)
                 for name, cases in w.disputed.items()]  # fmt: skip
     return w.families, disputed
@@ -579,6 +622,85 @@ def writes(w: Writer) -> None:
     for most in halves:
         for least in halves[::2]:
             w.write(cases, "writes", "halves", most, least)
+
+
+def writing_options(w: Writer) -> None:
+    cases = w.family(
+        "writing-options",
+        "UUIDs written under the options variants and versions, judged as the read of the text"
+        " each would write: each variant at the first digits that bound it and past them, each"
+        " version listed and its neighbours, a version of another variant, the two options together"
+        " with variants judged first, and texts in upper case read under options and written in"
+        " lower case.",
+    )
+
+    def halves(version: str, digit: str) -> tuple[int, int]:
+        """The UUID whose version digit and first digit of the fourth group are these, the rest of
+        its digits fixed and none zero, so that a write that drops or moves a digit is found."""
+        value = int(f"01234567-89ab-{version}def-{digit}123-456789abcdef".replace("-", ""), 16)
+        return value >> 64, value & (2**64 - 1)
+
+    # A variant is the first digit of the fourth group: 0 to 7, 8 to b, c and d, e and f (RFC 9562
+    # section 4.1, Table 1). Each set is asked at the first and last digit of every variant, so
+    # that each digit that bounds a variant is met from both sides.
+    edges = "078bcdef"
+    for variants in [["NCS_COMPATIBLE"], ["IETF"], ["MICROSOFT_COMPATIBLE"], ["RESERVED_FUTURE"],
+                     ["MICROSOFT_COMPATIBLE", "RESERVED_FUTURE"], list(VARIANT_NAMES)]:  # fmt: skip
+        for digit in edges:
+            w.write(
+                cases, "writing-options", "variants", *halves("4", digit), {"variants": variants}
+            )
+    # A version listed, its neighbours, and 0 and 15, the ends of the field, in the IETF variant.
+    for versions in [[7], [4, 7], [0], [15], list(range(16))]:
+        near = {n for v in versions for n in (v - 1, v, v + 1) if 0 <= n <= 15} | {0, 15}
+        near = sorted(near) if len(versions) < 16 else [0, 7, 15]
+        for i, version in enumerate(near):
+            digit = "8b"[i % 2]
+            w.write(cases, "writing-options", "versions", *halves(f"{version:x}", digit),
+                    {"versions": versions})  # fmt: skip
+    # versions admits the IETF variant alone: a UUID of another variant is refused for it whatever
+    # its version digit holds, a listed one among them, and the Nil and the Max UUIDs with it.
+    for versions in [[4], list(range(16))]:
+        for digit in "07cdef":
+            w.write(cases, "writing-options", "other-variant", *halves("4", digit),
+                    {"versions": versions})  # fmt: skip
+    for versions in [[0], [15], list(range(16))]:
+        w.write(cases, "writing-options", "other-variant", 0, 0, {"versions": versions})
+        w.write(
+            cases, "writing-options", "other-variant", 2**64 - 1, 2**64 - 1, {"versions": versions}
+        )
+    # Both options: variants is judged first, so a UUID both refuse is refused for variants; one
+    # of a variant listed and no version, refused for versions.
+    for options, values in [
+        ({"variants": ["IETF"], "versions": [4]},
+         [("4", "8"), ("7", "b"), ("4", "0"), ("7", "c")]),
+        ({"variants": ["IETF", "NCS_COMPATIBLE"], "versions": [1]},
+         [("1", "0"), ("1", "7"), ("1", "8"), ("2", "b"), ("1", "c"), ("1", "e")]),
+    ]:  # fmt: skip
+        for version, digit in values:
+            w.write(cases, "writing-options", "together", *halves(version, digit), options)
+    for options in [{"variants": ["NCS_COMPATIBLE", "IETF"], "versions": [7]},
+                    {"variants": ["RESERVED_FUTURE", "IETF"], "versions": [15]}]:  # fmt: skip
+        w.write(cases, "writing-options", "together", 0, 0, options)
+        w.write(cases, "writing-options", "together", 2**64 - 1, 2**64 - 1, options)
+    # The Nil UUID is of the variant NCS_COMPATIBLE, and the Max of RESERVED_FUTURE.
+    for variant in VARIANT_NAMES:
+        w.write(cases, "writing-options", "nil-max", 0, 0, {"variants": [variant]})
+        w.write(cases, "writing-options", "nil-max", 2**64 - 1, 2**64 - 1, {"variants": [variant]})
+    # A text in upper case, or mixed, read under options: the write of its value is in lower case
+    # whatever the options, and a value they refuse is written again refused for the same option.
+    for text, options in [
+        ("017F22E2-79B0-7CC3-98C4-DC0C0C07398F", {"versions": [7]}),
+        ("017F22E2-79B0-7CC3-98C4-DC0C0C07398F", {"variants": ["IETF"]}),
+        ("017F22E2-79B0-7CC3-98C4-DC0C0C07398F", {"variants": ["IETF"], "versions": [7]}),
+        ("C232AB00-9414-11EC-B3C8-9F6BDECED846", {"versions": [1, 6]}),
+        ("F81d4FAE-7dEc-11D0-a765-00A0c91E6bF6", {"variants": list(VARIANT_NAMES)}),
+        ("FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF", {"variants": ["RESERVED_FUTURE"]}),
+        ("017F22E2-79B0-7CC3-98C4-DC0C0C07398F", {"versions": [4]}),
+        ("017F22E2-79B0-7CC3-98C4-DC0C0C07398F", {"variants": ["NCS_COMPATIBLE"]}),
+        ("FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF", {"versions": [15]}),
+    ]:
+        w.read(cases, "writing-options", "upper-case", text, options=options)
 
 
 def module_tables(w: Writer) -> None:

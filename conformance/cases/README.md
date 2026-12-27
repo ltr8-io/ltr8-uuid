@@ -1,11 +1,11 @@
 # The conformance suite
 
-This directory is the conformance suite of ltr8-uuid: cases of texts, octets and answers, in JSON,
-that every port must answer as stated. Each port has one test, its reader, that reads every file
-here and checks every case against the library. This README is everything a reader's author needs.
-Its first sections are the contract every ltr8 hub's suite shares, held byte for byte with
-ltr8-io-standards' `docs/case-format.md`; the later ones are this hub's format, options, values,
-reasons and families.
+This directory is the conformance suite of ltr8-uuid: cases of texts, octets, values and answers,
+in JSON, that every port must answer as stated. Each port has one test, its reader, that reads
+every file here and checks every case against the library. This README is everything a reader's
+author needs. Its first sections are the contract every ltr8 hub's suite shares, held byte for byte
+with ltr8-io-standards' `docs/case-format.md`; the later ones are this hub's format, options,
+values, reasons, writes and families.
 
 A port reads the suite at a hub commit it pins, or from a checkout the hub's checker has passed.
 
@@ -503,7 +503,9 @@ suite held no fault.
 
 The suite has one format, `uuid`: RFC 9562's text of a UUID, read to its value and written back.
 It reads a text, and the same text as ASCII or UTF-8 octets where a port reads octets; a case
-whose input is octets that are no UTF-8 holds `octets`. Every accepted case holds `written`.
+whose input is octets that are no UTF-8 holds `octets`. Every accepted case holds `written`, the
+write of the value read under the case's options. A case holding a `value` writes it, under its
+`options` where it holds some.
 
 - **The text** is exactly 36 characters: groups of 8, 4, 4, 4 and 12 hexadecimal digits, separated
   by single hyphens (RFC 9562 section 4). A digit is ASCII `0`-`9`, `a`-`f` or `A`-`F`, the cases
@@ -520,7 +522,11 @@ whose input is octets that are no UTF-8 holds `octets`. Every accepted case hold
   the three that UTF-8 would give a surrogate, are refused at the first of them, as any other octet
   beyond ASCII is. They are no lone surrogate, which has no octets (Text values). An octet of any
   kind after 36 that are in place is refused for `LENGTH` at 36.
-- **Writing** gives RFC 9562's form in lower case.
+- **Writing** gives RFC 9562's form in lower case, its four hyphens in place: one spelling of 36
+  characters, the same under every option. The read takes a digit in either case, which is the
+  form's and no option's, and no option of this library admits another spelling, so a text read in
+  upper case is written in lower case, under options or none: `digit-case` and
+  `writing-options.upper-case` state it.
 
 ## The reasons
 
@@ -534,7 +540,10 @@ Every reason names an index.
 
 ## The value
 
-`accepted` is an object of these members; `value`, a UUID to write, holds `octets` alone.
+`accepted` is an object of these members; `value`, a UUID to write, holds `octets` alone. A
+`value` case may hold `options`, either or both of the format's (The options), and is asked of the
+parser made with them. It answers `written`, or a refusal for the option the value breaks, which
+names no index (The options, A write).
 
 | Member | What it is | When |
 |---|---|---|
@@ -591,14 +600,78 @@ cannot hold, as cases run and not skipped, and asserts their number.
 
 No option is of the text's length. The form bounds it at 36 characters, and a longer text is refused
 for `LENGTH` at index 36: its first 37 characters fix the verdict, the reason and the index, and a
-port may read the rest to state the text's length in code points.
+port may read the rest to state the text's length in code points. So no case holds a `count`: the
+contract puts one only beside a constraint that bounds a length, `min_length`, `max_length` or
+`length`, and this library has none. `LENGTH` is a reason of the form, which names an index and no
+count, and a write, whose text is always 36 characters, is never refused for it.
+
+**A write.** A write takes the same options as the read, and judges the value as the read of the
+text it would write is judged (The rule of a write, in the contract above): `variants` first, then
+`versions`, the first that the value breaks named as the constraint, with no index and no count. It
+refuses nothing else. Every 128 bits have a text, so no value is refused for want of one (The
+writer's reasons), and the text is always of the form and of 36 characters, so no reason of a read
+refuses a write of a value. Under every option it writes the one spelling, lower case (The format).
+The value of a text refused for an option, written again under all the case's options, is refused
+for that option, since no length and no other option can refuse it first.
+
+The family `writing-options` states writes under options:
+
+- each set of variants against a UUID at each first digit of the fourth group that bounds a variant,
+  `0`, `7`, `8`, `b`, `c`, `d`, `e` and `f`, so that each bound is met from both sides;
+- each set of versions against a UUID of the `IETF` variant at each version listed, its neighbours,
+  and 0 and 15, the ends of the field;
+- a UUID of another variant whose version digit is listed, the Nil and the Max UUIDs among them,
+  refused for `versions`;
+- both options: a UUID both refuse is refused for `variants`, judged first, and one of a variant
+  listed that has no version is refused for `versions`;
+- the Nil UUID, of the variant `NCS_COMPATIBLE`, and the Max, of `RESERVED_FUTURE`, under each
+  variant alone;
+- texts in upper case and mixed case read under options, each written in lower case where the
+  options admit it and refused, read and written again, where they do not.
+
+**What a write's refusal is handed.** A case states the constraint a write is refused for, and
+nothing more. The case format has no key for the variant or the version found, and a refusal holds
+no part of the value (A refusal's figures, in the contract above). Both are the value's own, which
+its `octets` state: the variant by the first digit of the fourth group, as The value says, and the
+four version bits, 0 to 15, by the first digit of the third group, whatever the variant. A port
+whose write hands them to a caller's refusal holds them to the value by its own tests
+([`docs/adding-a-port.md`](../../docs/adding-a-port.md)); its own refusal holds the constraint
+alone.
+
+## The writer's reasons
+
+No format of this library has a writer's reason.
+
+Every 128 bits are a UUID, and every UUID has a text of RFC 9562's form, so no value of this
+README's shape is one the form cannot spell, and none is past a range of the library. No write of a
+value is refused for a reason: it is refused only for an option, as a constraint.
+
+## The writer's options
+
+No option of this library is a writer's.
+
+At version 2 of the case format this README listed no option as a writer's, and no `value` held
+one. A write takes both options all the same (The options, A write). A `value` case holding
+`variants` or `versions` marks `write_options` (The capabilities), and a port whose write takes no
+options declares it.
 
 ## The capabilities
+
+`write_options` marks every `value` case that holds an option (The writer's options).
+`write_reasons` and `count` are capabilities of an answer, which skip no case: a port that declares
+`write_reasons` is held to the verdict alone of every write refused, and one that declares `count`
+compares no count. No case holds a `count` (The options), so its row is 0, and a reader holds a
+port's count only where a rule asks one, which no rule of this suite does.
 
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
 | `octets` | 165 | it reads no octets |
 | `lone_surrogates` | 2 | its string cannot hold a lone surrogate, or is octets |
+| `write_options` | 110 | its write takes no options |
+| `write_reasons` | 78 | its write's refusal carries no reason or constraint as data |
+| `count` | 0 | its refusal for a length carries no count |
+
+Each port's declarations are in [`docs/differences.md`](../../docs/differences.md).
 
 ## The families
 
@@ -621,7 +694,8 @@ port may read the rest to state the text's length in code points.
 | [`variants`](variants.json) | 75 | The variant of each first digit `1` to `f` of the fourth group | RFC 9562 section 4.1, Table 1 |
 | [`versions`](versions.json) | 48 | Each version 1 to 8 in each digit of the IETF variant | RFC 9562 section 4.2 |
 | [`writes`](writes.json) | 32 | 16 octets written as text, the high bit of the first and the ninth octet each set and clear | RFC 9562 section 4 |
-| Total | 1,813 | | |
+| [`writing-options`](writing-options.json) | 119 | UUIDs written under `variants` and `versions`: each variant at the digits that bound it and past them, each version listed and its neighbours, a version of another variant, both options with `variants` judged first, and texts in upper case read under options and written in lower case | this README, The options |
+| Total | 1,932 | | |
 
 Every verdict and every value in the suite is computed twice: by `../tools/write_cases.py`'s own
 scan, written from this README, and by a regular expression written from RFC 9562 section 4 with
@@ -630,6 +704,17 @@ versions 6 and 7 are read from the layouts of sections 5.6 and 5.7 apart from ei
 Appendix A vectors of versions 3 and 5 are held to Python's `uuid3` and `uuid5`. A case is written
 only where the two agree. The reason and the index are the scan's, by the rules above; the RFC
 names neither.
+
+A write is computed twice too. The writer spells a value with Python's `uuid`, reads the text back
+by the scan and by the regular expression, which must give the value in lower case, and judges it
+by the options as the read of that text is judged. `../tools/check.py` gives the format a `write`
+of its own, written from this README and sharing nothing with the writer: the variant from the three
+high bits of the ninth octet, the version from the high four of the seventh, and the text from the
+octets in their groups. The shared checker holds every `value` case to it, both ways: written or
+refused, the constraint and the text. `check.py` holds two more answers to it, which the shared
+checker does not: the `written` of every accepted case, the write of the value read under the
+case's options; and the value of every text refused for an option, which is written again refused
+for that option.
 
 ## Disputed cases
 
@@ -647,6 +732,7 @@ python3 conformance/tools/check.py              # the contract, the format, this
 python3 conformance/tools/check.py --cases DIR  # another directory, without the writer
 python3 conformance/tools/ltr8cases.py plant --kind answer --out DIR  # a copy with wrong answers
 python3 conformance/tools/ltr8cases.py plant --kind layout --out DIR  # a copy with breaches
+python3 conformance/tools/ltr8cases.py plant --kind write --out DIR   # a copy with faults of writes
 ruff check conformance/tools           # the lint, by tools/ruff.toml; it needs ruff
 ruff format --check conformance/tools  # the layout, by the same
 ```
