@@ -588,10 +588,12 @@ speak of.
 
 A language tells an option that is unset from one set to the empty list in its own way, as `None`
 and an empty list in Python, and `nil` and an empty slice that is not `nil` in Go. `docs/surface.md`
-says which. A list is a set: one that names a thing twice admits what it would named once. Where a
-language lets a caller list what is no variant, or no whole number as a version, the port refuses it
-as its language refuses a wrong argument. No case states either, and each port tests them for
-itself.
+says which. A list is a set: one that names a thing twice admits what it would named once, and the
+order of its members is nothing to it. `writing-options.variants` and `writing-options.versions`
+state a list that names one twice; a port whose type for a list holds no member twice is given the
+set, which answers the same. Where a language lets a caller list what is no variant, or no whole
+number as a version, the port refuses it as its language refuses a wrong argument. No case states
+either, and each port tests them for itself.
 
 A port whose type for a version cannot hold an integer that a case lists cannot be given it, and
 that is its refusal. Three cases list one, `options.refused.2`, `options.refused.4` and
@@ -603,7 +605,8 @@ for `LENGTH` at index 36: its first 37 characters fix the verdict, the reason an
 port may read the rest to state the text's length in code points. So no case holds a `count`: the
 contract puts one only beside a constraint that bounds a length, `min_length`, `max_length` or
 `length`, and this library has none. `LENGTH` is a reason of the form, which names an index and no
-count, and a write, whose text is always 36 characters, is never refused for it.
+count. A write of a value, whose text is always 36 characters, is never refused for it; a write of a
+text is refused for it as the read of that text is (A write of a text, in the contract above).
 
 **A write.** A write takes the same options as the read, and judges the value as the read of the
 text it would write is judged (The rule of a write, in the contract above): `variants` first, then
@@ -619,9 +622,12 @@ one (Refused, with a constraint, in the contract above), and the writer needs no
 The family `writing-options` states writes under options:
 
 - each set of variants against a UUID at each first digit of the fourth group that bounds a variant,
-  `0`, `7`, `8`, `b`, `c`, `d`, `e` and `f`, so that each bound is met from both sides;
+  `0`, `7`, `8`, `b`, `c`, `d`, `e` and `f`, so that each bound is met from both sides: each variant
+  alone, two together, all four, two sets with a gap, a variant between the two listed and refused,
+  one of them out of Table 1's order, and a set that names a variant twice;
 - each set of versions against a UUID of the `IETF` variant at each version listed, its neighbours,
-  and 0 and 15, the ends of the field;
+  and 0 and 15, the ends of the field: one version, two with a gap, 0 alone, 15 alone, all sixteen,
+  each of them written, and a set that names a version twice;
 - a UUID of another variant whose version digit is listed, the Nil and the Max UUIDs among them,
   refused for `versions`;
 - both options: a UUID both refuse is refused for `variants`, judged first, and one of a variant
@@ -633,12 +639,12 @@ The family `writing-options` states writes under options:
 
 **What a write's refusal is handed.** A case states the constraint a write is refused for, and
 nothing more. The case format has no key for the variant or the version found, and a refusal holds
-no part of the value (A refusal's figures, in the contract above). Both are the value's own, which
-its `octets` state: the variant by the first digit of the fourth group, as The value says, and the
-four version bits, 0 to 15, by the first digit of the third group, whatever the variant. A port
-whose write hands them to a caller's refusal holds them to the value by its own tests
-([`docs/adding-a-port.md`](../../docs/adding-a-port.md)); its own refusal holds the constraint
-alone.
+nothing of the input (Judging a case, in the contract above, What a refusal carries). Both are the
+value's own, which its `octets` state: the variant by the first digit of the fourth group, as The
+value says, and the four version bits, 0 to 15, by the first digit of the third group, whatever the
+variant. A port whose write hands them to a caller's refusal holds them to the value by its own
+tests ([`docs/adding-a-port.md`](../../docs/adding-a-port.md)); its own refusal holds the
+constraint alone.
 
 ## The writer's reasons
 
@@ -669,8 +675,8 @@ port's count only where a rule asks one, which no rule of this suite does.
 |---|---:|---|
 | `octets` | 165 | it reads no octets |
 | `lone_surrogates` | 2 | its string cannot hold a lone surrogate, or is octets |
-| `write_options` | 110 | its write takes no options |
-| `write_reasons` | 78 | its write's refusal carries no reason or constraint as data |
+| `write_options` | 152 | its write takes no options |
+| `write_reasons` | 96 | its write's refusal carries no reason or constraint as data |
 | `count` | 0 | its refusal for a length carries no count |
 
 Each port's declarations are in [`docs/differences.md`](../../docs/differences.md).
@@ -696,8 +702,8 @@ Each port's declarations are in [`docs/differences.md`](../../docs/differences.m
 | [`variants`](variants.json) | 75 | The variant of each first digit `1` to `f` of the fourth group | RFC 9562 section 4.1, Table 1 |
 | [`versions`](versions.json) | 48 | Each version 1 to 8 in each digit of the IETF variant | RFC 9562 section 4.2 |
 | [`writes`](writes.json) | 32 | 16 octets written as text, the high bit of the first and the ninth octet each set and clear | RFC 9562 section 4 |
-| [`writing-options`](writing-options.json) | 119 | UUIDs written under `variants` and `versions`: each variant at the digits that bound it and past them, each version listed and its neighbours, a version of another variant, both options with `variants` judged first, and texts in upper case read under options and written in lower case | this README, The options |
-| Total | 1,932 | | |
+| [`writing-options`](writing-options.json) | 161 | UUIDs written under `variants` and `versions`: each variant at the digits that bound it and past them, sets with a gap among them, each version listed and its neighbours, a member named twice, a version of another variant, both options with `variants` judged first, and texts in upper case read under options and written in lower case | this README, The options |
+| Total | 1,974 | | |
 
 Every verdict and every value in the suite is computed twice: by `../tools/write_cases.py`'s own
 scan, written from this README, and by a regular expression written from RFC 9562 section 4 with

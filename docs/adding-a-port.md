@@ -87,8 +87,9 @@ all that its author needs.
 - The port's own tests hold what no case states:
   - 15 octets and 17 are no UUID, where the port makes one from octets of any number. A host's own
     conversion may drop the 17th and say nothing;
-  - an option whose list names a thing twice, which admits what it would named once, and one that
-    holds what is no variant or no whole number, where the language lets a caller write it;
+  - an option whose list holds what is no variant or no whole number, where the language lets a
+    caller write it. A list that names a thing twice is stated by the suite (the README, The
+    options);
   - a read of a range of a larger text, where the port has one: what stands before and after the
     range changes no answer, and an index counts from the start that `surface.md` says;
   - an answer that is the host's own, such as the text or the order. The suite holds it through the

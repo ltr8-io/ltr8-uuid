@@ -628,10 +628,10 @@ def writing_options(w: Writer) -> None:
     cases = w.family(
         "writing-options",
         "UUIDs written under the options variants and versions, judged as the read of the text"
-        " each would write: each variant at the first digits that bound it and past them, each"
-        " version listed and its neighbours, a version of another variant, the two options together"
-        " with variants judged first, and texts in upper case read under options and written in"
-        " lower case.",
+        " each would write: each variant at the first digits that bound it and past them, sets with"
+        " a gap among them, each version listed and its neighbours, a member named twice, a version"
+        " of another variant, the two options together with variants judged first, and texts in"
+        " upper case read under options and written in lower case.",
     )
 
     def halves(version: str, digit: str) -> tuple[int, int]:
@@ -643,21 +643,37 @@ def writing_options(w: Writer) -> None:
     # A variant is the first digit of the fourth group: 0 to 7, 8 to b, c and d, e and f (RFC 9562
     # section 4.1, Table 1). Each set is asked at the first and last digit of every variant, so
     # that each digit that bounds a variant is met from both sides.
+    # Two sets have a gap, a variant between two listed that is refused, one of them listed out of
+    # Table 1's order, so that a set kept as the range from its least member to its greatest is
+    # found; and one names a variant twice, which admits what it would named once (The options).
     edges = "078bcdef"
     for variants in [["NCS_COMPATIBLE"], ["IETF"], ["MICROSOFT_COMPATIBLE"], ["RESERVED_FUTURE"],
-                     ["MICROSOFT_COMPATIBLE", "RESERVED_FUTURE"], list(VARIANT_NAMES)]:  # fmt: skip
+                     ["MICROSOFT_COMPATIBLE", "RESERVED_FUTURE"], list(VARIANT_NAMES),
+                     ["NCS_COMPATIBLE", "MICROSOFT_COMPATIBLE"], ["RESERVED_FUTURE", "IETF"],
+                     ["IETF", "IETF"]]:  # fmt: skip
         for digit in edges:
             w.write(
                 cases, "writing-options", "variants", *halves("4", digit), {"variants": variants}
             )
+
     # A version listed, its neighbours, and 0 and 15, the ends of the field, in the IETF variant.
-    for versions in [[7], [4, 7], [0], [15], list(range(16))]:
-        near = {n for v in versions for n in (v - 1, v, v + 1) if 0 <= n <= 15} | {0, 15}
-        near = sorted(near) if len(versions) < 16 else [0, 7, 15]
+    # The set of all sixteen is asked at every version, 0, 7 and 15 first; a set that names a
+    # version twice admits what it would named once.
+    def versions_at(versions: list[int], near: list[int]) -> None:
         for i, version in enumerate(near):
             digit = "8b"[i % 2]
             w.write(cases, "writing-options", "versions", *halves(f"{version:x}", digit),
                     {"versions": versions})  # fmt: skip
+
+    def neighbours(versions: list[int]) -> list[int]:
+        return sorted({n for v in versions for n in (v - 1, v, v + 1) if 0 <= n <= 15} | {0, 15})
+
+    for versions in [[7], [4, 7], [0], [15]]:
+        versions_at(versions, neighbours(versions))
+    every = list(range(16))
+    versions_at(every, [0, 7, 15])
+    versions_at(every, [n for n in every if n not in (0, 7, 15)])
+    versions_at([7, 7], neighbours([7]))
     # versions admits the IETF variant alone: a UUID of another variant is refused for it whatever
     # its version digit holds, a listed one among them, and the Nil and the Max UUIDs with it.
     for versions in [[4], list(range(16))]:
