@@ -612,7 +612,9 @@ refuses nothing else. Every 128 bits have a text, so no value is refused for wan
 writer's reasons), and the text is always of the form and of 36 characters, so no reason of a read
 refuses a write of a value. Under every option it writes the one spelling, lower case (The format).
 The value of a text refused for an option, written again under all the case's options, is refused
-for that option, since no length and no other option can refuse it first.
+for that option, since no length and no other option can refuse it first. No format holds a length
+by default either, so no case refused for an option has a value whose text, written again, breaks
+one (Refused, with a constraint, in the contract above), and the writer needs no guard for it.
 
 The family `writing-options` states writes under options:
 
