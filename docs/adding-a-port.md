@@ -64,19 +64,40 @@ all that its author needs.
 
 - It reads the suite at a commit of this repository, pinned by its full SHA in the port. A script of
   the port fetches it, in CI as on a desk. A suite that was not fetched fails the test.
+- It reads the version of the case format that the README's line states, 3, and refuses a suite of
+  another version.
 - It skips no case but those of a capability the port declares it lacks. The declaration is a row of
-  [`differences.md`](differences.md), Capability declarations.
-- A wrong answer planted in a copy of the cases is shown to fail it. `ltr8cases.py plant` makes the
-  copy, and the contract's section The tools has the command.
+  [`differences.md`](differences.md), Capability declarations. `write_options` skips the `value`
+  cases that hold an option, where the port's write takes none. `write_reasons` and `count` skip
+  nothing: a port that declares `write_reasons` holds every refused write to the verdict alone,
+  comparing no constraint or kind, and one that declares `count` compares no count, of which the
+  suite holds none.
+- It asks every write a case states, through every write and check of a write the port has, and the
+  writes the contract's rules ask of other cases: the write of a text of every `input`, and the
+  write again of a value read and refused for an option, which is refused for the same option.
+- A wrong answer planted in a copy of the cases is shown to fail it. `ltr8cases.py plant --kind
+  answer` makes the copy, and the README's section The tools has the command.
+- Its own tests prove each comparison it makes, by a planted wrong answer of each kind in place of
+  the port's, which it fails: the verdict, the reason, the index, the constraint, the kind of the
+  refusal, the count, the bound where the port's refusal carries one, the value read, the text
+  written, the check of a write, and a refused write that appends to its sink (the README, A
+  reader's own tests). A comparison that no planted answer fails compares nothing. The suite holds
+  no count and no refusal of this library carries a bound, so of those two a reader proves only
+  what its port's refusal carries.
 - The port's own tests hold what no case states:
   - 15 octets and 17 are no UUID, where the port makes one from octets of any number. A host's own
     conversion may drop the 17th and say nothing;
-  - an option whose list names a thing twice, which admits what it would named once, and one that
-    holds what is no variant or no whole number, where the language lets a caller write it;
+  - an option whose list holds what is no variant or no whole number, where the language lets a
+    caller write it. A list that names a thing twice is stated by the suite (the README, The
+    options);
   - a read of a range of a larger text, where the port has one: what stands before and after the
     range changes no answer, and an index counts from the start that `surface.md` says;
   - an answer that is the host's own, such as the text or the order. The suite holds it through the
-    reader, and a test names it, so that a host that changes it is found.
+    reader, and a test names it, so that a host that changes it is found;
+  - what a write's refusal is handed beyond the constraint, where the port hands a caller's refusal
+    more, as the Java hands the variant and the four version bits found: that each is the value's,
+    for a UUID of each variant and of a version listed and not, and that the library's own refusal
+    holds nothing of the value. No case states them (the README, The options).
 
 A port is one of the ports when its reader passes every case it is asked, and every difference is
 an entry of `differences.md`. The comparison of ports that

@@ -10,7 +10,10 @@ writes and inspects a UUID, and makes none. Before a port's first version its na
 after it, a rename is a major version.
 
 The names are those of each port's 1.0.0. What goes with the names of the Python, the Go and the
-Rust is below, under Beside the names.
+Rust is below, under Beside the names. The Java's `main`, not released, reads and writes with a
+format in place of its parser (ltr8-io/ltr8-uuid-java#23): its names are under A format, below,
+and the other tables give its 1.0.0. The other ports' `main` hold their 1.0.0 parsers, and their
+formats are to come.
 
 A name that is the platform's own is marked so: the port adds no member where its platform
 already answers rightly, and holds that answer with a test.
@@ -94,6 +97,38 @@ members of one enum, `UuidParserError`. It and the enums of the reason and of th
 own, a pointer that `errors.As` finds, and each is a `ParserError`, an interface the two alone
 implement; the UUID beside an error is the zero value. A later version may add a kind of refusal, as
 it may a reason, so a caller of the Python, the Go or the Rust keeps a default arm.
+
+## A format
+
+A format reads and writes under one set of options. Its write takes the options its read takes,
+and judges a UUID as the read of the text it would write is judged: it refuses one the options
+refuse, naming the option, `variants` judged first, and no index. Every 128 bits have a text, so no
+UUID is refused for want of one, and no option bounds a length, so no refusal carries a count. The
+write gives the one spelling, lower case, under every option. A refused write writes nothing, and
+the check of a write answers true exactly where the write succeeds
+([`conformance/cases/README.md`](../conformance/cases/README.md), The options, A write). The
+TypeScript, the Python, the Go and the Rust have no format on their `main`; theirs are to come.
+
+| Question | Java, on its `main`, not released |
+| --- | --- |
+| The making of a format from options | `UuidFormat.builder().variants(..).versions(..)` … `build()` → `UuidFormat`; `UuidFormat.STANDARD`, the format of no option |
+| Its reads | `readUuid` → `UUID`, `readValue` with a `UuidValue`, `readString`, the text as given, each with a `tryRead…` → `Optional`, and `isValid`; of a text, a range and octets |
+| A write of a value under the options | `write(StringBuilder, UUID)`, `write(StringBuilder, most, least)`; `write(byte[], offset, UUID)`, `write(byte[], offset, most, least)`, which answer the index after the text |
+| A write of a text | `write(StringBuilder, String)`, which appends it as given where `readString` reads it, and refuses it as the read does |
+| The check of a write | `isWritable(UUID)`, `isWritable(most, least)`, `isWritable(CharSequence)`, the last true exactly where `isValid` is |
+| A write the options refuse | `UuidConstraintException`, `constraint()` → `VARIANTS` or `VERSIONS`, by default; or what the format's `UuidFormat.WriteRefusal` answers from its `constraint`, which is handed the library's lower-case spelling of the UUID, the format, the constraint, and the variant and the four version bits found |
+| A text written that is not of the form | `UuidSyntaxException`, by default; or what `WriteRefusal.syntax` answers |
+| What a read throws in place of a UUID | `UuidFormat.ReadRefusal`, given to `Builder.readRefusal`, whose `constraint` is handed the variant and the version found too |
+| Its options | `format.variants()`, `format.versions()`, each an `Optional` |
+| Options judged without a format | `builder.validate(refusal)`, a call of a `UuidOptionRefusal` for each violation |
+
+The variant and the version found, which the Java hands a caller's refusal, are no part of a case:
+the case format has no key for them, and the library's own refusal holds the constraint alone. They
+are the value's own. The Java holds them by its own tests (`docs/adding-a-port.md`).
+
+No refusal of this library is for a length. `LENGTH` is a reason of the form, which names an index,
+and its message states the text's length in code points. So the rule that every library's own
+refusal for a length carries its count beside its bound asks nothing of a port here.
 
 ## What the host answers
 

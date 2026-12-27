@@ -19,6 +19,16 @@ it (`conformance/cases/README.md`, The capabilities).
 | Go         | `lone_surrogates`: its text is bytes, and a lone surrogate has none in UTF-8 |
 | Rust       | `lone_surrogates`: its text is UTF-8 or bytes, and neither holds one |
 
+Each row is of the port at the commit of the suite it pins, the hub's `v1.0.0`, which is written to
+version 2 of the case format; no port's reader reads version 3 yet. Version 3 marks three
+capabilities more: `write_options`, of the 152 `value` cases that hold an option, and
+`write_reasons` and `count`, which skip no case (`conformance/cases/README.md`, The capabilities).
+The Java's write on its `main` takes both options and refuses with `UuidConstraintException`, whose
+`constraint()` is data, so it would declare none of the three. A port whose write takes no options,
+as each other port's 1.0.0 write does, declares `write_options`, and skips those 152 cases; its
+write refuses nothing, and its parser has no write to ask again of a value refused. No case holds a
+`count`. A port that moves its pin to version 3 states its declarations here.
+
 ## Ones that change an answer
 
 None.
@@ -62,6 +72,12 @@ None.
   does, and holds each to the text where it is outside it. In both an index counts from the start of
   the whole text. The Go and the Rust take a slice, whose start an index counts from. The TypeScript
   has no read of a part.
+- **The Java's `main` has a format, and the other ports' have parsers.** The Java's `UuidFormat`
+  writes under the options its read takes, and refuses a UUID they refuse, as version 3 of the case
+  format asks (`surface.md`, A format). The other ports' writes take no options, and their formats
+  are to come. No answer of the suite at the ports' pins needs a write under options.
+- **No host type holds less than the value.** Each port's UUID holds any 128 bits, so a write is
+  asked of every value, and nothing is lost on the way.
 - **Some entry points are not in every port**, and no answer of the suite needs one.
   - A refusal as data, with nothing raised: the Java, the TypeScript, the Go, whose `error` is it,
     and the Rust, whose `Result` holds it, have one. The Python raises a refusal, and has beside
