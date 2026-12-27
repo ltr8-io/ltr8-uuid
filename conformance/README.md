@@ -3,8 +3,8 @@
 The same questions asked of every port, and the answers held to each other and to RFC 9562. It is
 what "the ports agree" means.
 
-Half of it is written: the stated cases. [`cases/`](cases/) holds texts, octets and their
-answers in JSON, with the contract a port's reader is written to in
+Half of it is written: the stated cases. [`cases/`](cases/) holds texts, octets, values and
+their answers in JSON, with the contract a port's reader is written to in
 [`cases/README.md`](cases/README.md); [`tools/`](tools/) writes and checks them; and `disputed/`
 holds the cases on which a port and the suite differ, until the owner rules, and is absent while
 there are none. The comparison of ports, with its entry point, its adapters and its run in CI, is
@@ -26,8 +26,9 @@ that port's CI. This page says what the whole is held to.
   among them. A comparison of ports alone cannot find a mistake every port shares. Each rule of
   [`docs/answers.md`](../docs/answers.md) has cases of its own.
 - **Every answer can be stated.** The library makes no UUID, so no answer depends on a clock or
-  on random numbers: each case is a text or 16 octets, a question, and the answer, or the reason
-  and the index of the refusal. A refusal's message is each port's own and is not compared.
+  on random numbers: each case is a text, its octets or a UUID's 16 octets, a question, and the
+  answer, or the reason and the index of the refusal, or the option that refuses. A refusal's
+  message is each port's own and is not compared.
 - **A deliberate difference is a rule that names its entry** of `docs/differences.md`, allows that
   difference and nothing wider, and is added with the entry in one change.
 - **It runs in CI here**, against each port's `main`, on the oldest runtime each port admits and
