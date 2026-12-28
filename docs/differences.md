@@ -26,10 +26,12 @@ version 3 alone. Version 3 marks three capabilities more: `write_options`, of th
 that hold an option, and `write_reasons` and `count`, which skip no case
 (`conformance/cases/README.md`, The capabilities). The Java's write on its `main` takes both
 options and refuses with `UuidConstraintException`, whose `constraint()` is data, so it declares
-none of the three. A port whose write takes no options,
-as each other port's 1.0.0 write does, declares `write_options`, and skips those 152 cases; its
-write refuses nothing, and its parser has no write to ask again of a value refused. No case holds a
-`count`. A port that moves its pin to version 3 states its declarations here.
+none of the three. The TypeScript's write on its `main`, not released, takes both options too and
+refuses with `UuidConstraintError`, whose `constraint` is data; its reader still reads `v1.0.0`, at
+version 2. A port whose write takes no options, as each port's 1.0.0 write does, declares
+`write_options`, and skips those 152 cases; its write refuses nothing, and its parser has no write
+to ask again of a value refused. No case holds a `count`. A port that moves its pin to version 3
+states its declarations here.
 
 ## Ones that change an answer
 
@@ -45,8 +47,9 @@ None.
   with the `uuid` crate's `Uuid`, the one dependency outside the ltr8 family that a port has.
   JavaScript has no UUID type: its
   `crypto.randomUUID` answers text. The TypeScript's `Uuid` is the lower-case text under a branded
-  type that only `parseUuid` and `uuidFromBytes` produce, so it is compared with `===`, is the key
-  of a `Map` as it stands, and orders as a string in the order of its octets.
+  type that only `parseUuid` and `uuidFromBytes` produce in its 1.0.0, and a format's reads and
+  `uuidFromBytes` on its `main`, so it is compared with `===`, is the key of a `Map` as it stands,
+  and orders as a string in the order of its octets.
 - **A port adds no name for what its host answers rightly**, so one question is a member of the
   library in one port and the host's in another. A test of the port holds each such answer.
   - The text is the host's in Java, Python, Go and Rust.
@@ -72,22 +75,45 @@ None.
 - **A part of a larger text is read as each language reads one.** The Java takes `from` and `to`,
   and refuses a range that is not within the text. The Python takes `pos` and `endpos`, as its `re`
   does, and holds each to the text where it is outside it. In both an index counts from the start of
-  the whole text. The Go and the Rust take a slice, whose start an index counts from. The TypeScript
-  has no read of a part.
-- **The Java's `main` has a format, and the other ports' have parsers.** The Java's `UuidFormat`
-  writes under the options its read takes, and refuses a UUID they refuse, as version 3 of the case
-  format asks (`surface.md`, A format). The other ports' writes take no options, and their formats
-  are to come. No answer of the suite at the other ports' pins needs a write under options.
+  the whole text. The Go and the Rust take a slice, whose start an index counts from. The
+  TypeScript's 1.0.0 has no read of a part. Its format on its `main`, not released, takes `from` and
+  `to`, of a string or a `Uint8Array`, refuses with a `RangeError` a range that is not within the
+  text, and counts an index from the start of the whole text.
+- **The Java's and the TypeScript's `main` have a format, and the other ports' have parsers.**
+  The Java's `UuidFormat` and the TypeScript's write under the options their read takes, and refuse
+  a UUID they refuse, as version 3 of the case format asks (`surface.md`, A format). The Python's,
+  the Go's and the Rust's writes take no options, and their formats are to come. No answer of the
+  suite at a pin of version 2, the TypeScript's among them, needs a write under options.
+- **The halves of a UUID are unsigned in the TypeScript.** The `most` and `least` that its format's
+  `readValue` hands and its `writeParts` takes, on its `main`, not released, are each a `bigint`
+  from 0 to 2^64 - 1, where the Java's are signed `long`s. A half outside that range is a
+  `RangeError` of `writeParts`, and `isWritableParts` answers `false` of it. The choice is the
+  port's, and the manager settled it.
+- **The TypeScript's format writes no octets.** Each of its writes answers a `string`, where the
+  Java's writes into a `byte[]` at an offset as well. The choice is the port's, and the manager
+  settled it.
+- **No format has an option for the case of the digits it writes.** The hub states none, so the
+  Java's and the TypeScript's formats each write lower case under every option. The TypeScript's
+  choice is the port's, and the manager settled it.
+- **What is octets is judged by the host's brand in the TypeScript.** On its `main`, not released,
+  a read and `uuidFromBytes` take for a `Uint8Array` what the getter of
+  `%TypedArray%.prototype[Symbol.toStringTag]` answers `'Uint8Array'` of: a `Buffer`, a subclass and
+  a `Uint8Array` of another realm are octets, and a `DataView` or a typed array of another kind
+  given `Uint8Array.prototype` is no text, a `TypeError` of a read and of `uuidFromBytes`, and
+  `undefined` or `false` of a quiet read and `isValid`. Its 1.0.0 took none of another realm, and
+  read a `Uint8ClampedArray`'s and a `Float64Array`'s elements as octets.
 - **No host type holds less than the value.** Each port's UUID holds any 128 bits, so a write is
   asked of every value, and nothing is lost on the way.
 - **Some entry points are not in every port**, and no answer of the suite needs one.
-  - A refusal as data, with nothing raised: the Java's 1.0.0, the TypeScript, the Go, whose
-    `error` is it, and the Rust, whose `Result` holds it, have one. The Python raises a refusal, and
-    has beside that a read that answers `None`. The Java's format on its `main`, not released,
-    raises what its `ReadRefusal` answers, and its `tryRead…` answers empty.
+  - A refusal as data, with nothing raised: the Java's 1.0.0, the TypeScript's 1.0.0, the Go,
+    whose `error` is it, and the Rust, whose `Result` holds it, have one. The Python raises a
+    refusal, and has beside that a read that answers `None`. The Java's format on its `main`, not
+    released, raises what its `ReadRefusal` answers, and its `tryRead…` answers empty; the
+    TypeScript's on its `main` raises what its `readRefusal` answers, and its `tryRead…` answers
+    `undefined`.
   - The judgement of a UUID already read by a parser's options, `violation`: the Java's 1.0.0 and
-    the TypeScript have one. The Java's format on its `main` answers whether a write of it would
-    succeed, `isWritable`, and no constraint.
+    the TypeScript's 1.0.0 have one. The Java's and the TypeScript's formats on their `main` answer
+    whether a write of it would succeed, `isWritable`, and no constraint.
   - What a parser's options are: the Go and the Rust have no name for it.
 - **A version that no parser may list is refused where the language refuses it.** A version in the
   Rust is a `u8`, so a program that lists one below 0 or above 255 does not compile. Its `build`
