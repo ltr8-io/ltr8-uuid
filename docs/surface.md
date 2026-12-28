@@ -12,9 +12,10 @@ after it, a rename is a major version.
 The names are those of each port's 1.0.0. What goes with the names of the Python, the Go and the
 Rust is below, under Beside the names. The Java's `main`, not released, reads and writes with a
 format in place of its parser (ltr8-io/ltr8-uuid-java#23), and so does the TypeScript's
-(ltr8-io/ltr8-uuid-typescript#19): their names are under A format, below, and the other tables
-give their 1.0.0. The Python's, the Go's and the Rust's `main` hold their 1.0.0 parsers, and their
-formats are to come.
+(ltr8-io/ltr8-uuid-typescript#19): their names are under A format, below, and the other tables give
+their 1.0.0. The Python's `main`, not released, reads and writes with a format in place of its
+parser (ltr8-io/ltr8-uuid-python#15): its names are under A format too. The Go's and the Rust's
+`main` hold their 1.0.0 parsers, and their formats are to come.
 
 A name that is the platform's own is marked so: the port adds no member where its platform
 already answers rightly, and holds that answer with a test.
@@ -101,40 +102,48 @@ it may a reason, so a caller of the Python, the Go or the Rust keeps a default a
 
 ## A format
 
-A format reads and writes under one set of options. Its write takes the options its read takes,
-and judges a UUID as the read of the text it would write is judged: it refuses one the options
-refuse, naming the option, `variants` judged first, and no index. Every 128 bits have a text, so no
-UUID is refused for want of one, and no option bounds a length, so no refusal carries a count. The
-write gives the one spelling, lower case, under every option. A refused write writes nothing, and
-the check of a write answers true exactly where the write succeeds
-([`conformance/cases/README.md`](../conformance/cases/README.md), The options, A write). The
-Python, the Go and the Rust have no format on their `main`; theirs are to come.
+A format reads and writes under one set of options. Its write takes the options its read takes, and
+judges a UUID as the read of the text it would write is judged: it refuses one the options refuse,
+naming the option, `variants` judged first, and no index. Every 128 bits have a text, so no UUID is
+refused for want of one, and no option bounds a length, so no refusal carries a count. The write
+gives the one spelling, lower case, under every option. A refused write writes nothing, and the
+check of a write answers true exactly where the write succeeds
+([`conformance/cases/README.md`](../conformance/cases/README.md), The options, A write). The Go and
+the Rust have no format on their `main`; theirs are to come.
 
-| Question | Java, on its `main`, not released | TypeScript, on its `main`, not released |
-| --- | --- | --- |
-| The making of a format from options | `UuidFormat.builder().variants(..).versions(..)` … `build()` → `UuidFormat`; `UuidFormat.STANDARD`, the format of no option | `uuidFormat({ variants, versions, readRefusal, writeRefusal })` → `UuidFormat`, frozen; `STANDARD_UUID_FORMAT`, the format of no option |
-| Its reads | `readUuid` → `UUID`, `readValue` with a `UuidValue`, `readString`, the text as given, each with a `tryRead…` → `Optional`, and `isValid`; of a text, a range and octets | `read` → `Uuid`, `readValue` with a `UuidValue`, `readString`, the text as given, each with a `tryRead…` → `undefined` where it refuses, and `isValid`; of a string or a `Uint8Array`, whole or `from` to `to`, an index into the whole text |
-| A write of a value under the options | `write(StringBuilder, UUID)`, `write(StringBuilder, most, least)`; `write(byte[], offset, UUID)`, `write(byte[], offset, most, least)`, which answer the index after the text | `write(uuid)`, `writeParts(most, least)`, each answering a `string`; no write into octets |
-| A write of a text | `write(StringBuilder, String)`, which appends it as given where `readString` reads it, and refuses it as the read does | `writeString(text)`, which answers it as given where `readString` reads it, and refuses it as the read does |
-| The check of a write | `isWritable(UUID)`, `isWritable(most, least)`, `isWritable(CharSequence)`, the last true exactly where `isValid` is | `isWritable(uuid)`, `isWritableParts(most, least)`, `isWritableString(text)`, the last true exactly where `isValid` is; each answers `false` for what is no value of its kind |
-| A write the options refuse | `UuidConstraintException`, `constraint()` → `VARIANTS` or `VERSIONS`, by default; or what the format's `UuidFormat.WriteRefusal` answers from its `constraint`, which is handed the library's lower-case spelling of the UUID, the format, the constraint, and the variant and the four version bits found | `UuidConstraintError`, `constraint` → `'VARIANTS'` or `'VERSIONS'`, by default; or what the format's `UuidWriteRefusal` answers from its `constraint`, which is handed the library's lower-case spelling of the UUID, the format, the constraint, and the variant and the four version bits found |
-| A text written that is not of the form | `UuidSyntaxException`, by default; or what `WriteRefusal.syntax` answers | `UuidSyntaxError`, by default; or what `UuidWriteRefusal.syntax` answers |
-| What a read throws in place of a UUID | `UuidFormat.ReadRefusal`, given to `Builder.readRefusal`, whose `constraint` is handed the variant and the version found too | `UuidReadRefusal`, the option `readRefusal`, whose `constraint` is handed the variant and the version found too; the library's are `UUID_READ_REFUSAL` and `UUID_WRITE_REFUSAL` |
-| Its options | `format.variants()`, `format.versions()`, each an `Optional` | `format.options`, frozen: `variants` and `versions`, each list absent where it was not given |
-| Options judged without a format | `builder.validate(refusal)`, a call of a `UuidOptionRefusal` for each violation | `uuidOptionViolations(options)` → a list of `UuidOptionViolation`; `uuidFormat` throws a `RangeError` at the first |
+| Question | Java, on its `main`, not released | TypeScript, on its `main`, not released | Python, on its `main`, not released |
+| --- | --- | --- | --- |
+| The making of a format from options | `UuidFormat.builder().variants(..).versions(..)` … `build()` → `UuidFormat`; `UuidFormat.STANDARD`, the format of no option | `uuidFormat({ variants, versions, readRefusal, writeRefusal })` → `UuidFormat`, frozen; `STANDARD_UUID_FORMAT`, the format of no option | `UuidFormat(variants=..., versions=..., read_refusal=..., write_refusal=...)`, every option by keyword; `UuidFormat.STANDARD`, the format of no option |
+| Its reads | `readUuid` → `UUID`, `readValue` with a `UuidValue`, `readString`, the text as given, each with a `tryRead…` → `Optional`, and `isValid`; of a text, a range and octets | `read` → `Uuid`, `readValue` with a `UuidValue`, `readString`, the text as given, each with a `tryRead…` → `undefined` where it refuses, and `isValid`; of a string or a `Uint8Array`, whole or `from` to `to`, an index into the whole text | `read` → `uuid.UUID`, `read_value(text, value)`, whose `value` is handed `most` and `least`, `read_str`, the text as given, each with a `try_…` → `None` where it refuses, and `is_valid`; of a `str` or octets, `bytes`, a `bytearray` or a `memoryview`, whole or from `pos` to `endpos`, an index into the whole text |
+| A write of a value under the options | `write(StringBuilder, UUID)`, `write(StringBuilder, most, least)`; `write(byte[], offset, UUID)`, `write(byte[], offset, most, least)`, which answer the index after the text | `write(uuid)`, `writeParts(most, least)`, each answering a `string`; no write into octets | `write(value)`, `write_value(most, least)`, each answering a `str`; no write into octets |
+| A write of a text | `write(StringBuilder, String)`, which appends it as given where `readString` reads it, and refuses it as the read does | `writeString(text)`, which answers it as given where `readString` reads it, and refuses it as the read does | `write_str(text)`, which answers it as given where `read_str` reads it, and refuses it as the read does |
+| The check of a write | `isWritable(UUID)`, `isWritable(most, least)`, `isWritable(CharSequence)`, the last true exactly where `isValid` is | `isWritable(uuid)`, `isWritableParts(most, least)`, `isWritableString(text)`, the last true exactly where `isValid` is; each answers `false` for what is no value of its kind | `is_writable(value)`, `is_writable_value(most, least)`, `is_writable_str(text)`, the last true exactly where `is_valid` is; a wrong type is a `TypeError` of each, and a half out of range is `False` |
+| A write the options refuse | `UuidConstraintException`, `constraint()` → `VARIANTS` or `VERSIONS`, by default; or what the format's `UuidFormat.WriteRefusal` answers from its `constraint`, which is handed the library's lower-case spelling of the UUID, the format, the constraint, and the variant and the four version bits found | `UuidConstraintError`, `constraint` → `'VARIANTS'` or `'VERSIONS'`, by default; or what the format's `UuidWriteRefusal` answers from its `constraint`, which is handed the library's lower-case spelling of the UUID, the format, the constraint, and the variant and the four version bits found | `UuidConstraintError`, `constraint` → `'VARIANTS'` or `'VERSIONS'`, by default; or what the format's `UuidFormat.WriteRefusal` answers from its `constraint`, which is handed the library's lower-case spelling of the UUID, the format, the constraint, and the variant and the four version bits found |
+| A text written that is not of the form | `UuidSyntaxException`, by default; or what `WriteRefusal.syntax` answers | `UuidSyntaxError`, by default; or what `UuidWriteRefusal.syntax` answers | `UuidSyntaxError`, by default; or what `WriteRefusal.syntax` answers |
+| What a read throws in place of a UUID | `UuidFormat.ReadRefusal`, given to `Builder.readRefusal`, whose `constraint` is handed the variant and the version found too | `UuidReadRefusal`, the option `readRefusal`, whose `constraint` is handed the variant and the version found too; the library's are `UUID_READ_REFUSAL` and `UUID_WRITE_REFUSAL` | `UuidFormat.ReadRefusal`, the keyword `read_refusal`, whose `constraint` is handed the variant and the version found too; the library's are `UuidFormat.DEFAULT_READ_REFUSAL` and `UuidFormat.DEFAULT_WRITE_REFUSAL` |
+| Its options | `format.variants()`, `format.versions()`, each an `Optional` | `format.options`, frozen: `variants` and `versions`, each list absent where it was not given | `fmt.variants`, `fmt.versions`, each a `frozenset`, or `None` where it was not given |
+| Options judged without a format | `builder.validate(refusal)`, a call of a `UuidOptionRefusal` for each violation | `uuidOptionViolations(options)` → a list of `UuidOptionViolation`; `uuidFormat` throws a `RangeError` at the first | none: the constructor raises a `ValueError`, or a `TypeError` for a wrong type or a refusal that lacks a method, at the first |
 
 On the TypeScript's `main`, `parseUuid`, `tryParseUuid`, `isValidUuid`, `uuidRefusal` and
 `uuidParser`, with a parser's `refusal` and `violation`, are removed: they are its 1.0.0's, which
-the other tables give, and its README's From 1.0 says what replaces each.
+the other tables give, and its README's From 1.0 says what replaces each. On the Python's `main`,
+`parse_uuid`, `try_parse_uuid`, `is_valid_uuid` and `UuidParser`, with a parser's `parse`,
+`try_parse` and `is_valid`, are removed: they are its 1.0.0's, which the other tables give, and its
+README's table of the calls of 1.0.0 says what replaces each.
 
-The variant and the version found, which the Java and the TypeScript hand a caller's refusal, are
-no part of a case: the case format has no key for them, and the library's own refusal holds the
-constraint alone. They are the value's own. Each port holds them by its own tests
+The two halves of a UUID that a value function is handed and a write of halves takes are `most`, the
+first 8 octets, and `least`, the last 8. The Java's are signed `long`s. The TypeScript's are each a
+`bigint`, and the Python's each an `int`, from 0 to 2^64 - 1, unsigned (`differences.md`).
+
+The variant and the version found, which the Java, the TypeScript and the Python hand a caller's
+refusal, are no part of a case: the case format has no key for them, and the library's own refusal
+holds the constraint alone. They are the value's own. Each port holds them by its own tests
 (`docs/adding-a-port.md`).
 
 No refusal of this library is for a length. `LENGTH` is a reason of the form, which names an index,
-and its message states the text's length in code points. So the rule that every library's own
-refusal for a length carries its count beside its bound asks nothing of a port here.
+and its message states the text's length, which the Python's gives in code points of a `str` and in
+octets of octets. So the rule that every library's own refusal for a length carries its count beside
+its bound asks nothing of a port here.
 
 ## What the host answers
 
@@ -157,11 +166,22 @@ A yes is an answer that was right for every accepted case of the suite, with Pyt
 
 ## Beside the names
 
-**The Python.**
+**The Python.** Its `main`, not released, holds a format in place of its parser
+(ltr8-io/ltr8-uuid-python#15). Where its 1.0.0 differs, the bullet says so.
 
-- A text is a `str`, and an index counts code points. No read takes `bytes`, which is a `TypeError`,
-  so the port declares that it lacks `octets`. It asks the cases of a lone surrogate, since a `str`
-  holds one.
+- A text is a `str`, or its octets in `bytes`, a `bytearray` or a `memoryview` of bytes, read in
+  place. An index counts the code points of a `str` and the octets of octets. The port asks the
+  cases of `octets`, and of a lone surrogate, since a `str` holds one. Its 1.0.0 reads a `str`
+  alone: a `bytes` is a `TypeError`, and it declares that it lacks `octets`.
+- What a text is, is told by its own type, and not by what its `__class__` claims. A subclass of
+  `str`, `bytes` or `bytearray` is read as the built-in it is, and none of its methods is called,
+  but `__release_buffer__`, which the host itself calls on a subclass from Python 3.12, and which
+  cannot change the octets read.
+- A UUID is written by the 128 bits it holds, made a plain `int`: no method of a subclass of
+  `uuid.UUID`, nor of the `int` it holds, is called by a write, a check or a function of the value.
+- A format's read, quiet read, write and check of a UUID are bare, `read`, `try_read`, `write` and
+  `is_writable`, and the reads and writes of the halves and of the text as given keep a name for
+  what they take, `read_value`, `write_value`, `read_str` and `write_str`.
 - `pos` and `endpos` are passed by place or by name. A negative one is 0 and one past the text is
   its end, as `re` has it, so neither is out of range, however large. The whole part that they give
   has to be a UUID.
@@ -174,7 +194,8 @@ A yes is an answer that was right for every accepted case of the suite, with Pyt
 - `NIL` and `MAX` are the port's own. `uuid.NIL` and `uuid.MAX` are new in Python 3.14, and the
   oldest that the port admits is 3.11.
 - The names are imported from `ltr8.uuid`, of the package `ltr8-uuid`. `Reason`, `Constraint` and
-  `Variant` are types to annotate with, each of its strings and no others.
+  `Variant` are types to annotate with, each of its strings and no others, and so is `Octets`, of
+  the octets a read takes, on its `main`.
 
 **The Go.**
 
