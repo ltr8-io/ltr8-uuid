@@ -19,19 +19,20 @@ it (`conformance/cases/README.md`, The capabilities).
 | Go         | `lone_surrogates`: its text is bytes, and a lone surrogate has none in UTF-8 |
 | Rust       | `lone_surrogates`: its text is UTF-8 or bytes, and neither holds one |
 
-Each row is of the port at the commit of the suite it pins. The TypeScript, the Python, the Go and
-the Rust pin the hub's `v1.0.0`, which is written to version 2 of the case format. The Java's
-`main`, not released, pins a commit of the hub's `main` written to version 3, and its reader reads
-version 3 alone. Version 3 marks three capabilities more: `write_options`, of the 152 `value` cases
-that hold an option, and `write_reasons` and `count`, which skip no case
-(`conformance/cases/README.md`, The capabilities). The Java's write on its `main` takes both
-options and refuses with `UuidConstraintException`, whose `constraint()` is data, so it declares
-none of the three. The TypeScript's write on its `main`, not released, takes both options too and
-refuses with `UuidConstraintError`, whose `constraint` is data; its reader still reads `v1.0.0`, at
-version 2. A port whose write takes no options, as each port's 1.0.0 write does, declares
-`write_options`, and skips those 152 cases; its write refuses nothing, and its parser has no write
-to ask again of a value refused. No case holds a `count`. A port that moves its pin to version 3
-states its declarations here.
+Each row is of the port at the commit of the suite it pins. The Python, the Go and the Rust pin the
+hub's `v1.0.0`, which is written to version 2 of the case format. The Java's `main`, not released,
+pins a commit of the hub's `main` written to version 3, and its reader reads version 3 alone. So
+does the TypeScript's `main`, not released, at `0312434`, since ltr8-io/ltr8-uuid-typescript#20.
+Version 3 marks three capabilities more: `write_options`, of the 152 `value` cases that hold an
+option, and `write_reasons` and `count`, which skip no case (`conformance/cases/README.md`, The
+capabilities). The Java's write on its `main` takes both options and refuses with
+`UuidConstraintException`, whose `constraint()` is data, so it declares none of the three. The
+TypeScript's write on its `main`, not released, takes both options too and refuses with
+`UuidConstraintError`, whose `constraint` is data, so it declares none of the three either: its
+reader asks the 1,974 cases at its pin and skips none. A port whose write takes no options, as each
+port's 1.0.0 write does, declares `write_options`, and skips those 152 cases; its write refuses
+nothing, and its parser has no write to ask again of a value refused. No case holds a `count`. A
+port that moves its pin to version 3 states its declarations here.
 
 ## Ones that change an answer
 
@@ -83,7 +84,8 @@ None.
   The Java's `UuidFormat` and the TypeScript's write under the options their read takes, and refuse
   a UUID they refuse, as version 3 of the case format asks (`surface.md`, A format). The Python's,
   the Go's and the Rust's writes take no options, and their formats are to come. No answer of the
-  suite at a pin of version 2, the TypeScript's among them, needs a write under options.
+  suite at a pin of version 2 needs a write under options. The TypeScript's pin, of version 3, holds
+  the cases that do, and its reader asks them.
 - **The halves of a UUID are unsigned in the TypeScript.** The `most` and `least` that its format's
   `readValue` hands and its `writeParts` takes, on its `main`, not released, are each a `bigint`
   from 0 to 2^64 - 1, where the Java's are signed `long`s. A half outside that range is a
