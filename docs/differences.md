@@ -144,8 +144,8 @@ None.
     formats on their `main` answer them: the Go's `Variants()` and `Versions()`, each a slice and
     whether the option is set, and the Rust's `variants()` and `versions()`, each an `Option` of a
     slice.
-  - Options judged without a format, a call for each violation: the Java's and the TypeScript's
-    formats have one. The Python's constructor, the Go's `NewFormat` and the Rust's `build` answer
+  - Options judged without a format, a call for each violation: the Java and the TypeScript have
+    one. The Python's constructor, the Go's `NewFormat` and the Rust's `build` answer
     the first fault alone.
   - A refusal of a caller's, given to a format: the Rust's format takes none (above).
 - **A version that no parser may list is refused where the language refuses it.** A version in the
