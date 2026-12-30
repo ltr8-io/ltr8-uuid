@@ -105,7 +105,7 @@ None.
   settled it. Nor does the Python's, on its `main`, not released: each of its writes answers a
   `str`. The Go's format appends to a `[]byte` and answers the longer slice. The Rust's appends to
   a `String` or a `Vec<u8>`, its `Sink`, and only under the Cargo feature `alloc`, which is on by
-  default; without it the Rust has every read and check, and no write.
+  default; without it the Rust has every read and check, and none of the format's writes.
 - **No format has an option for the case of the digits it writes.** The hub states none, so each
   port's format writes lower case under every option. The TypeScript's choice is the port's, and
   the manager settled it.
