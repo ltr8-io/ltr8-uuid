@@ -94,10 +94,11 @@ all that its author needs.
     range changes no answer, and an index counts from the start that `surface.md` says;
   - an answer that is the host's own, such as the text or the order. The suite holds it through the
     reader, and a test names it, so that a host that changes it is found;
-  - what a write's refusal is handed beyond the constraint, where the port hands a caller's refusal
-    more, as the Java hands the variant and the four version bits found: that each is the value's,
-    for a UUID of each variant and of a version listed and not, and that the library's own refusal
-    holds nothing of the value. No case states them (the README, The options).
+  - what a refusal is handed beyond the constraint, where the port hands a caller's refusal more,
+    the variant and the four version bits found, or its own refusal carries them: that each is the
+    value's, for a UUID of each variant and of a version listed and not, and, where a caller's
+    refusal is handed them, that the library's own refusal holds nothing of the value. No case
+    states them (the README, The options; `differences.md`).
 
 A port is one of the ports when its reader passes every case it is asked, and every difference is
 an entry of `differences.md`. The comparison of ports that
