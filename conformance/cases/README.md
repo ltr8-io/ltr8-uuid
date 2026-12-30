@@ -631,7 +631,7 @@ write of the value read under the case's options. A case holding a `value` write
   a refusal's index is ASCII, and the index is the same counted in code points, UTF-16 units or
   octets. An octet beyond ASCII is never a digit nor a hyphen.
 - **A port whose string is octets**, as Go's is, or whose read takes either, as a read in Rust may,
-  has one read for a text and its octets, and asks it both. Each octet is judged alone, and is one
+  asks each of its reads of a text and of its octets alike. Each octet is judged alone, and is one
   of the 36, whether it begins a character, continues one or does neither. So the octets `eda080`,
   the three that UTF-8 would give a surrogate, are refused at the first of them, as any other octet
   beyond ASCII is. They are no lone surrogate, which has no octets (Text values). An octet of any

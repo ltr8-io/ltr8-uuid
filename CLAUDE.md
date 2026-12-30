@@ -16,11 +16,11 @@ here.
 
 Every port has released 1.0.0, on 2026-12-17. The conformance suite's stated cases are written, in
 `conformance/cases/`, to version 3 of the case format, and each port's own test asks them. Each port
-reads the suite at a commit it pins. The Java's and the TypeScript's pins, on their `main`, not
-released, hold the suite at version 3, the TypeScript's at `0312434` since
-ltr8-io/ltr8-uuid-typescript#20. The Python's, the Go's and the Rust's hold it at version 2, of the
-hub's `v1.0.0`: a port's reader moves to version 3 when it moves its pin. The comparison of ports
-is not written.
+reads the suite at a commit it pins. Every port's `main`, not released, pins `082eaf0`, of the
+hub's `main` at version 3, and its reader reads version 3. The Java and the TypeScript each have a
+reader of their own; the Python, the Go and the Rust read with the reader that the ports of their
+language share, and an adapter of each port's own. Every port's `main` reads and writes with a
+format in place of its parser. The comparison of ports is not written.
 
 The owner has ruled on what the first version answers, and `README.md` states it: the
 platform's own UUID type where it has one, the one text form of RFC 9562, the 16 octets, the
