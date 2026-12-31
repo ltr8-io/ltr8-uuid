@@ -128,7 +128,7 @@ Every port's format, on its `main`, not released, has the option `form`, whose v
 it is unset (ltr8-io/ltr8-uuid#62). The suite states the two forms beside the 36 characters as the
 formats `uuid-compact` and `uuid-braced`
 ([`conformance/cases/README.md`](../conformance/cases/README.md), The formats), and every port's
-`main` pins `b053b6b`, which holds them. A format of a form reads its own form alone, and writes it
+`main` pins `5c1fb85`, which holds them. A format of a form reads its own form alone, and writes it
 of a value, of the two halves, and into octets where it writes octets; its write of a text writes a
 text of its form as given; its checks answer of a text of its form; and its accessor answers the
 form in force. A value that is no form, which a host whose form is a string or a number can be
