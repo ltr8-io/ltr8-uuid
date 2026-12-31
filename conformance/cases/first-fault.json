@@ -29,5 +29,16 @@
 {"id": "first-fault.text.28", "format": "uuid", "input": "f81d4fae:7dec:11d0:a765:00a0c91e6bf6", "refused": {"reason": "SEPARATOR", "index": 8}},
 {"id": "first-fault.text.29", "format": "uuid", "input": "f81d4fae 7dec 11d0 a765 00a0c91e6bf6", "refused": {"reason": "SEPARATOR", "index": 8}},
 {"id": "first-fault.text.30", "format": "uuid", "input": "f81d4fae-7dec-11d0-a765-00a0-c91e6bf6", "refused": {"reason": "DIGIT", "index": 28}},
-{"id": "first-fault.text.31", "format": "uuid", "input": "F81D4FAE-7DEC-11D0-A765-00A0C91E6BFG", "refused": {"reason": "DIGIT", "index": 35}}
+{"id": "first-fault.text.31", "format": "uuid", "input": "F81D4FAE-7DEC-11D0-A765-00A0C91E6BFG", "refused": {"reason": "DIGIT", "index": 35}},
+{"id": "first-fault.host.1", "format": "uuid", "input": "+81d4fae-7dec-11d0-a765-00a0c91e6bf6", "refused": {"reason": "DIGIT", "index": 0}},
+{"id": "first-fault.host.2", "format": "uuid", "input": "f81d4fae-7dec-11d0-a765-00a0c91e6bf+", "refused": {"reason": "DIGIT", "index": 35}},
+{"id": "first-fault.host.3", "format": "uuid", "input": "_81d4fae-7dec-11d0-a765-00a0c91e6bf6", "refused": {"reason": "DIGIT", "index": 0}},
+{"id": "first-fault.host.4", "format": "uuid", "input": "f81d4fae-7dec-11d0-a765-00a0c91e6bf_", "refused": {"reason": "DIGIT", "index": 35}},
+{"id": "first-fault.host.5", "format": "uuid", "input": "f81d_fae-7dec-11d0-a765-00a0c91e6bf6", "refused": {"reason": "DIGIT", "index": 4}},
+{"id": "first-fault.host.6", "format": "uuid", "input": "+f81d4fae-7dec-11d0-a765-00a0c91e6bf6", "refused": {"reason": "DIGIT", "index": 0}},
+{"id": "first-fault.host.7", "format": "uuid", "input": "-f81d4fae-7dec-11d0-a765-00a0c91e6bf6", "refused": {"reason": "DIGIT", "index": 0}},
+{"id": "first-fault.host.8", "format": "uuid", "input": "f81d4fae-+dec-11d0-a765-00a0c91e6bf6", "refused": {"reason": "DIGIT", "index": 9}},
+{"id": "first-fault.host.9", "format": "uuid", "input": "f81d4fae-7dec-+1d0-a765-00a0c91e6bf6", "refused": {"reason": "DIGIT", "index": 14}},
+{"id": "first-fault.host.10", "format": "uuid", "input": "f81d4fae-7dec-11d0-+765-00a0c91e6bf6", "refused": {"reason": "DIGIT", "index": 19}},
+{"id": "first-fault.host.11", "format": "uuid", "input": "f81d4fae-7dec-11d0-a765-+0a0c91e6bf6", "refused": {"reason": "DIGIT", "index": 24}}
 ]}
