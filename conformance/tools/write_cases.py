@@ -332,6 +332,7 @@ def families() -> tuple[list[lc.Family], list[lc.Family]]:
         cases_of_digits(w, fmt)
         lengths(w, fmt)
         first_fault(w, fmt)
+        beyond_ascii(w, fmt)
         octets(w, fmt)
         variants(w, fmt)
         versions(w, fmt)
@@ -510,9 +511,26 @@ def first_fault_of_form(w: Writer, fmt: str) -> None:
     cases = w.family(family, about)
     for text in texts:
         w.read(cases, family, "text", text, fmt=fmt)
+    # What a host's own conversion of hexadecimal digits may take, a sign and an underscore, in a
+    # digit's place: the first, one inside, and the last; and a sign before the whole form.
+    first, last = PLACES[fmt].index("x"), PLACES[fmt].rindex("x")
+    valid = in_form(VALID, fmt)
+    for c in "+_":
+        for at in (first, last):
+            w.read(cases, family, "host", valid[:at] + c + valid[at + 1 :], fmt=fmt)
+    w.read(cases, family, "host", valid[: first + 4] + "_" + valid[first + 5 :], fmt=fmt)
+    w.read(cases, family, "host", valid[:first] + "+" + valid[first:], fmt=fmt)
+    w.read(cases, family, "host", valid[:first] + "-" + valid[first:], fmt=fmt)
+    # Under uuid-compact, the 36 characters with an underscore for each hyphen; the braced text of
+    # them is in the list above.
+    if fmt == "uuid-compact":
+        w.read(cases, family, "host", VALID.replace("-", "_"), fmt=fmt)
 
 
-def beyond_ascii(w: Writer) -> None:
+def beyond_ascii(w: Writer, fmt: str = "uuid") -> None:
+    if fmt != "uuid":
+        beyond_ascii_of_form(w, fmt)
+        return
     cases = w.family(
         "beyond-ascii",
         "Characters beyond ASCII in a digit's place and a hyphen's: digits and"
@@ -532,6 +550,42 @@ def beyond_ascii(w: Writer) -> None:
         cps = [ord(c) for c in VALID]
         cps[at] = 0xD800
         w.read(cases, "beyond-ascii", "surrogate", cps)
+
+
+def beyond_ascii_of_form(w: Writer, fmt: str) -> None:
+    family = family_of(fmt, "beyond-ascii")
+    if fmt == "uuid-compact":
+        about = ("Characters beyond ASCII in a digit's place of uuid-compact, every place being a"
+                 " digit's: digits and hyphens of other scripts, and characters beyond the Basic"
+                 " Multilingual Plane.")  # fmt: skip
+        places, surrogates = (0, 8, 16, 31), (0, 31)
+    else:
+        about = ("Characters beyond ASCII in a digit's place, a hyphen's and a brace's of"
+                 " uuid-braced: digits, hyphens and brackets of other scripts, and characters beyond"
+                 " the Basic Multilingual Plane.")  # fmt: skip
+        places, surrogates = (0, 1, 9, 36, 37), (0, 1, 36, 37)
+    cases = w.family(family, about)
+    valid = in_form(VALID, fmt)
+    # uuid's characters, and for the braces' places a fullwidth brace of each kind.
+    others = [0xFF11, 0x0661, 0xFF41, 0x00B9, 0x1D7CF, 0x2010, 0x2011, 0x2212, 0xFE63, 0xFF0D, 0x00E9,
+              0x00A0, 0xFEFF, 0x1F600, 0x10FFFF]  # fmt: skip
+    if fmt == "uuid-braced":
+        others += [0xFF5B, 0xFF5D]
+    for c in others:
+        for at in places:
+            w.read(cases, family, f"at-{at}", valid[:at] + chr(c) + valid[at + 1 :], fmt=fmt)
+        w.read(cases, family, "before", chr(c) + valid, fmt=fmt)
+    # uuid's texts of its module group, a digit of another script in the last places and inside.
+    for text in ["f81d4fae-7dec-11d0-a765-00a0c91e6b\U0001d7cf", "f81d4fae-7dec-11d0-a765-00a0c91e6\U0001d7cf",
+                 "f81d4fae-7dec-11d0-a765-00a0c91e6bf\u0661", "f81d4fae-7dec-11d0-\uff41765-00a0c91e6bf6"]:  # fmt: skip
+        spelled = text.replace("-", "") if fmt == "uuid-compact" else "{" + text + "}"
+        w.read(cases, family, "module", spelled, fmt=fmt)
+    # A lone surrogate at the first and last places, and under uuid-braced at its first and last
+    # digits too, which a port whose strings cannot hold one skips.
+    for at in surrogates:
+        cps = [ord(c) for c in valid]
+        cps[at] = 0xD800
+        w.read(cases, family, "surrogate", cps, fmt=fmt)
 
 
 def octets(w: Writer, fmt: str = "uuid") -> None:

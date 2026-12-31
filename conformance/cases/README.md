@@ -646,15 +646,25 @@ where it holds some.
 |---|---|---:|---|---|
 | `uuid` | RFC 9562's: groups of 8, 4, 4, 4 and 12 hexadecimal digits, separated by single hyphens (section 4) | 36 | a hyphen at 8, 13, 18 and 23 | `f81d4fae-7dec-11d0-a765-00a0c91e6bf6` |
 | `uuid-compact` | the 32 hexadecimal digits of `uuid`'s text, with no hyphen | 32 | none | `f81d4fae7dec11d0a76500a0c91e6bf6` |
-| `uuid-braced` | the 36 characters of `uuid`'s text inside `{` and `}` | 38 | `{` at 0, a hyphen at 9, 14, 19 and 24, and `}` at 37 | `{f81d4fae-7dec-11d0-a765-00a0c91e6bf6}` |
+| `uuid-braced` | the 36 characters of `uuid`'s text inside `{` and `}`: [MS-DTYP] section 2.3.4.3's curly braced GUID string | 38 | `{` at 0, a hyphen at 9, 14, 19 and 24, and `}` at 37 | `{f81d4fae-7dec-11d0-a765-00a0c91e6bf6}` |
 
 Each format reads its own form alone, and writes its own form alone. A text of one form is refused
 by each other format as any text out of place is (The reasons): `uuid` refuses the 32 digits for
 `SEPARATOR` at 8 and a braced text for `DIGIT` at 0; `uuid-compact` refuses the 36 characters for
 `DIGIT` at 8 and a braced text for `DIGIT` at 0; and `uuid-braced` refuses either of the others for
 `SEPARATOR` at 0. The three are texts of one value: a text of each form of one UUID reads to the
-same value, and a `value` is written by each format in its own form. RFC 9562 states the 36
-characters of `uuid` alone. The other two are this README's, as the options are (The options).
+same value, and a `value` is written by each format in its own form.
+
+RFC 9562 states the 36 characters of `uuid`. The text of `uuid-braced` is Microsoft's curly braced
+GUID string, [MS-DTYP] section 2.3.4.3
+(https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/222af2d3-5c00-4899-bc87-ed4c6515e80d):
+its ABNF is `"{" UUID "}"`, where `UUID` is the string form of RFC 4122 section 3, the 36
+characters. `uuid-braced` reads that text, and nothing wider. [MS-DTYP] says nothing of the case of
+the digits; RFC 4122 section 3, which it names, writes them in lower case and reads them in either
+case, as each format here does. This README cites no specification for the text of `uuid-compact`:
+it is the 32 digits, which each host names in its own way, as Python's `uuid.UUID.hex` answers them.
+The reasons, the indexes and the write of `uuid-compact` and `uuid-braced` are this README's, as the
+options are (The options).
 
 A port has one format type, whose option `form` picks the text it reads and writes: `HYPHENATED`,
 `COMPACT` or `BRACED`, and `HYPHENATED` where it is unset. The parser a case of `uuid` is asked of
@@ -856,7 +866,7 @@ at a commit it pins from before they were written (The formats).
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
 | `octets` | 494 | it reads no octets |
-| `lone_surrogates` | 2 | its string cannot hold a lone surrogate, or is octets |
+| `lone_surrogates` | 8 | its string cannot hold a lone surrogate, or is octets |
 | `write_options` | 456 | its write takes no options |
 | `write_reasons` | 288 | its write's refusal carries no reason or constraint as data |
 | `count` | 0 | its refusal for a length carries no count |
@@ -886,7 +896,8 @@ Each port's declarations are in [`docs/differences.md`](../../docs/differences.m
 | [`writes`](writes.json) | 32 | 16 octets written as text, the high bit of the first and the ninth octet each set and clear | RFC 9562 section 4 |
 | [`writing-options`](writing-options.json) | 161 | UUIDs written under `variants` and `versions`: each variant at the digits that bound it and past them, sets with a gap among them, each version listed and its neighbours, a member named twice, a version of another variant, both options with `variants` judged first, and texts in upper case read under options and written in lower case | this README, The options |
 | [`uuid-braced-digit-case`](uuid-braced-digit-case.json) | 115 | `digit-case`'s texts in braces | this README, The formats |
-| [`uuid-braced-first-fault`](uuid-braced-first-fault.json) | 25 | Texts with more than one fault under `uuid-braced`: the text of each other form, `urn:uuid:` and parentheses, a 13th digit in the last group, a digit short, braces doubled, swapped and of another kind | this README, The formats and The reasons |
+| [`uuid-braced-beyond-ascii`](uuid-braced-beyond-ascii.json) | 110 | `beyond-ascii`'s characters, and fullwidth braces, at a brace's place at each end, at the first and the last digit and at a hyphen's place, and before the text; its texts of digits of other scripts in braces; a lone surrogate at each brace's place and at the first and last digit | this README, The formats and The reasons |
+| [`uuid-braced-first-fault`](uuid-braced-first-fault.json) | 32 | Texts with more than one fault under `uuid-braced`: the text of each other form, `urn:uuid:` and parentheses, a 13th digit in the last group, a digit short, braces doubled, swapped and of another kind; a sign or an underscore in a digit's place, which a host's own conversion of digits may take | this README, The formats and The reasons | this README, The formats and The reasons |
 | [`uuid-braced-grammar`](uuid-braced-grammar.json) | 480 | Each of the 38 places given characters it does not take, a brace in a digit's place and in a hyphen's among them | this README, The formats and The reasons |
 | [`uuid-braced-lengths`](uuid-braced-lengths.json) | 49 | Every prefix of a braced UUID, the one whose closing brace is missing among them, and texts longer than 38 characters | this README, The formats and The reasons |
 | [`uuid-braced-octets`](uuid-braced-octets.json) | 174 | `octets`' octets in the braced form, a brace's place among those given an octet beyond ASCII | this README, The formats |
@@ -898,7 +909,8 @@ Each port's declarations are in [`docs/differences.md`](../../docs/differences.m
 | [`uuid-braced-writes`](uuid-braced-writes.json) | 32 | `writes`' values written in braces | this README, The formats |
 | [`uuid-braced-writing-options`](uuid-braced-writing-options.json) | 161 | `writing-options`' values written in braces under the same options, and its texts in upper case braced | this README, The options |
 | [`uuid-compact-digit-case`](uuid-compact-digit-case.json) | 115 | `digit-case`'s texts without their hyphens | this README, The formats |
-| [`uuid-compact-first-fault`](uuid-compact-first-fault.json) | 22 | Texts with more than one fault under `uuid-compact`: the text of each other form, `urn:uuid:` and parentheses, a `0x` prefix, hyphens out of place | this README, The formats and The reasons |
+| [`uuid-compact-beyond-ascii`](uuid-compact-beyond-ascii.json) | 81 | `beyond-ascii`'s characters at the first, the last and two inner digits, and before the text; its texts of digits of other scripts without their hyphens; a lone surrogate at the first and the last digit | this README, The formats and The reasons |
+| [`uuid-compact-first-fault`](uuid-compact-first-fault.json) | 30 | Texts with more than one fault under `uuid-compact`: the text of each other form, `urn:uuid:` and parentheses, a `0x` prefix, hyphens out of place; a sign or an underscore in a digit's place, which a host's own conversion of digits may take | this README, The formats and The reasons |
 | [`uuid-compact-grammar`](uuid-compact-grammar.json) | 416 | Each of the 32 places given characters it does not take, a hyphen and a brace among them | this README, The formats and The reasons |
 | [`uuid-compact-lengths`](uuid-compact-lengths.json) | 43 | Every prefix of the 32 digits, and texts longer than 32 characters | this README, The formats and The reasons |
 | [`uuid-compact-octets`](uuid-compact-octets.json) | 155 | `octets`' octets in the compact form | this README, The formats |
@@ -909,7 +921,7 @@ Each port's declarations are in [`docs/differences.md`](../../docs/differences.m
 | [`uuid-compact-versions`](uuid-compact-versions.json) | 48 | `versions`' texts without their hyphens | RFC 9562 section 4.2; this README, The formats |
 | [`uuid-compact-writes`](uuid-compact-writes.json) | 32 | `writes`' values written as 32 digits | this README, The formats |
 | [`uuid-compact-writing-options`](uuid-compact-writing-options.json) | 161 | `writing-options`' values written as 32 digits under the same options, and its texts in upper case without their hyphens | this README, The options |
-| Total | 4,836 | | |
+| Total | 5,042 | | |
 
 Every verdict and every value in the suite is computed twice: by `../tools/write_cases.py`'s own
 scan, written from this README, and by a regular expression of each form, written from RFC 9562

@@ -20,17 +20,21 @@ The first version reads, writes and inspects a UUID, and makes none.
   each holds any 128 bits with nothing lost. An immutable type is preferred. Where the platform has
   none, as JavaScript has none, the port defines its own. Rust has none either, and its port takes
   the `uuid` crate's. The answers are the same in every port, and the type is each port's.
-- **Three text forms are stated, each read and written by a format of its own**: `HYPHENATED`,
-  the 36 characters of RFC 9562, groups of 8, 4, 4, 4 and 12 hexadecimal digits separated by
-  hyphens; `COMPACT`, the same 32 digits with no hyphen; and `BRACED`, the 36 characters inside `{`
-  and `}`. The digits are read in either case. A format reads its own form alone, so a braced
-  format refuses a text with no braces, and every form refuses a `urn:uuid:` prefix. Each form
-  bounds its text's length, so no option limits it: the first 37, 33 or 39 characters fix a
+- **Three text forms are stated, each read and written by a format of its own**: `HYPHENATED`, the
+  36 characters of RFC 9562, groups of 8, 4, 4, 4 and 12 hexadecimal digits separated by hyphens;
+  `COMPACT`, the same 32 digits with no hyphen; and `BRACED`, the 36 characters inside `{` and `}`,
+  the curly braced GUID string of Microsoft's
+  [MS-DTYP](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/222af2d3-5c00-4899-bc87-ed4c6515e80d)
+  section 2.3.4.3. The digits are read in either case. A format reads its own form alone, so a
+  braced format refuses a text with no braces, and every form refuses a `urn:uuid:` prefix. Each
+  form bounds its text's length, so no option limits it: the first 37, 33 or 39 characters fix a
   refusal's verdict, reason and index, and a port may read the rest to state the text's length in
   code points. Every port reads and writes the 36 characters. `COMPACT` and `BRACED` are stated by
-  the conformance suite and are in no port yet: each port adds them in the next minor release.
+  the conformance suite, and no port's `main` holds them yet.
 - **It is written back** in its format's form, in lower case, and converted to and from its 16
-  octets. Its value is the same UUID whichever form it was read from.
+  octets. Its value is the same UUID whichever form it was read from. A form is of the text alone:
+  the 16 octets are RFC 9562's, the most significant first, under every form, and a braced text does
+  not make them the layout of [MS-DTYP] section 2.3.4.2, whose first three fields are little-endian.
 - **A parser may admit some variants and versions alone**, and refuses a UUID of another, naming
   the option that refuses it. A list of variants or versions admits what it holds, so an empty one
   admits nothing and makes no parser.
