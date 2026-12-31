@@ -910,7 +910,7 @@ Each port's declarations are in [`docs/differences.md`](../../docs/differences.m
 | [`uuid-braced-writing-options`](uuid-braced-writing-options.json) | 161 | `writing-options`' values written in braces under the same options, and its texts in upper case braced | this README, The options |
 | [`uuid-compact-digit-case`](uuid-compact-digit-case.json) | 115 | `digit-case`'s texts without their hyphens | this README, The formats |
 | [`uuid-compact-beyond-ascii`](uuid-compact-beyond-ascii.json) | 81 | `beyond-ascii`'s characters at the first, the last and two inner digits, and before the text; its texts of digits of other scripts without their hyphens; a lone surrogate at the first and the last digit | this README, The formats and The reasons |
-| [`uuid-compact-first-fault`](uuid-compact-first-fault.json) | 30 | Texts with more than one fault under `uuid-compact`: the text of each other form, `urn:uuid:` and parentheses, a `0x` prefix, hyphens out of place; a sign or an underscore in a digit's place, which a host's own conversion of digits may take | this README, The formats and The reasons |
+| [`uuid-compact-first-fault`](uuid-compact-first-fault.json) | 34 | Texts with more than one fault under `uuid-compact`: the text of each other form, `urn:uuid:` and parentheses, a `0x` prefix, hyphens out of place; a sign or an underscore in a digit's place, the first of each group of `uuid`'s layout among them, which a host's own conversion of digits may take | this README, The formats and The reasons |
 | [`uuid-compact-grammar`](uuid-compact-grammar.json) | 416 | Each of the 32 places given characters it does not take, a hyphen and a brace among them | this README, The formats and The reasons |
 | [`uuid-compact-lengths`](uuid-compact-lengths.json) | 43 | Every prefix of the 32 digits, and texts longer than 32 characters | this README, The formats and The reasons |
 | [`uuid-compact-octets`](uuid-compact-octets.json) | 155 | `octets`' octets in the compact form | this README, The formats |
@@ -921,7 +921,7 @@ Each port's declarations are in [`docs/differences.md`](../../docs/differences.m
 | [`uuid-compact-versions`](uuid-compact-versions.json) | 48 | `versions`' texts without their hyphens | RFC 9562 section 4.2; this README, The formats |
 | [`uuid-compact-writes`](uuid-compact-writes.json) | 32 | `writes`' values written as 32 digits | this README, The formats |
 | [`uuid-compact-writing-options`](uuid-compact-writing-options.json) | 161 | `writing-options`' values written as 32 digits under the same options, and its texts in upper case without their hyphens | this README, The options |
-| Total | 5,057 | | |
+| Total | 5,061 | | |
 
 Every verdict and every value in the suite is computed twice: by `../tools/write_cases.py`'s own
 scan, written from this README, and by a regular expression of each form, written from RFC 9562

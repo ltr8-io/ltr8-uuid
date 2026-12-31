@@ -535,9 +535,14 @@ def host(w: Writer, cases: list[dict], family: str, fmt: str) -> None:
     if fmt == "uuid-compact":
         w.read(cases, family, "host", VALID.replace("-", "_"), fmt=fmt)
     # A sign at the first digit of each group after the first, where a port that reads each group
-    # with its host's parser would admit one. uuid-compact has no group of its own.
-    for at in range(first + 1, last + 1):
-        if places[at] == "x" and places[at - 1] != "x":
+    # with its host's parser would admit one: the groups of uuid's layout, counted in the form's
+    # text, so that under uuid-compact they are the slices of 8, 4, 4, 4 and 12 digits.
+    hyphenated = PLACES["uuid"]
+    for start in range(1, len(hyphenated)):
+        if hyphenated[start] == "x" and hyphenated[start - 1] == "-":
+            # The hyphens before it, which uuid-compact drops.
+            dropped = hyphenated[:start].count("-") if fmt == "uuid-compact" else 0
+            at = first + start - dropped
             w.read(cases, family, "host", valid[:at] + "+" + valid[at + 1 :], fmt=fmt)
 
 
