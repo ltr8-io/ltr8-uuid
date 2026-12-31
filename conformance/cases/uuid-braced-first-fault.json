@@ -30,5 +30,9 @@
 {"id": "uuid-braced-first-fault.host.4", "format": "uuid-braced", "input": "{f81d4fae-7dec-11d0-a765-00a0c91e6bf_}", "refused": {"reason": "DIGIT", "index": 36}},
 {"id": "uuid-braced-first-fault.host.5", "format": "uuid-braced", "input": "{f81d_fae-7dec-11d0-a765-00a0c91e6bf6}", "refused": {"reason": "DIGIT", "index": 5}},
 {"id": "uuid-braced-first-fault.host.6", "format": "uuid-braced", "input": "{+f81d4fae-7dec-11d0-a765-00a0c91e6bf6}", "refused": {"reason": "DIGIT", "index": 1}},
-{"id": "uuid-braced-first-fault.host.7", "format": "uuid-braced", "input": "{-f81d4fae-7dec-11d0-a765-00a0c91e6bf6}", "refused": {"reason": "DIGIT", "index": 1}}
+{"id": "uuid-braced-first-fault.host.7", "format": "uuid-braced", "input": "{-f81d4fae-7dec-11d0-a765-00a0c91e6bf6}", "refused": {"reason": "DIGIT", "index": 1}},
+{"id": "uuid-braced-first-fault.host.8", "format": "uuid-braced", "input": "{f81d4fae-+dec-11d0-a765-00a0c91e6bf6}", "refused": {"reason": "DIGIT", "index": 10}},
+{"id": "uuid-braced-first-fault.host.9", "format": "uuid-braced", "input": "{f81d4fae-7dec-+1d0-a765-00a0c91e6bf6}", "refused": {"reason": "DIGIT", "index": 15}},
+{"id": "uuid-braced-first-fault.host.10", "format": "uuid-braced", "input": "{f81d4fae-7dec-11d0-+765-00a0c91e6bf6}", "refused": {"reason": "DIGIT", "index": 20}},
+{"id": "uuid-braced-first-fault.host.11", "format": "uuid-braced", "input": "{f81d4fae-7dec-11d0-a765-+0a0c91e6bf6}", "refused": {"reason": "DIGIT", "index": 25}}
 ]}

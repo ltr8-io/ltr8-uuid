@@ -475,6 +475,7 @@ def first_fault(w: Writer, fmt: str = "uuid") -> None:
                  "f81d4fae:7dec:11d0:a765:00a0c91e6bf6", "f81d4fae 7dec 11d0 a765 00a0c91e6bf6",
                  "f81d4fae-7dec-11d0-a765-00a0-c91e6bf6", "F81D4FAE-7DEC-11D0-A765-00A0C91E6BFG"]:  # fmt: skip
         w.read(cases, "first-fault", "text", text)
+    host(w, cases, "first-fault", fmt)
 
 
 def first_fault_of_form(w: Writer, fmt: str) -> None:
@@ -511,10 +512,18 @@ def first_fault_of_form(w: Writer, fmt: str) -> None:
     cases = w.family(family, about)
     for text in texts:
         w.read(cases, family, "text", text, fmt=fmt)
-    # What a host's own conversion of hexadecimal digits may take, a sign and an underscore, in a
-    # digit's place: the first, one inside, and the last; and a sign before the whole form.
-    first, last = PLACES[fmt].index("x"), PLACES[fmt].rindex("x")
+    host(w, cases, family, fmt)
+
+
+def host(w: Writer, cases: list[dict], family: str, fmt: str) -> None:
+    """The group host of a first-fault family: what a host's own conversion of hexadecimal digits
+    may take, a sign and an underscore, in a digit's place, which a port that reads a run of digits
+    with its host's parser would admit."""
+    places = PLACES[fmt]
+    first, last = places.index("x"), places.rindex("x")
     valid = in_form(VALID, fmt)
+    # A sign and an underscore at the first digit and the last, an underscore inside the first
+    # group, and a sign before the whole form.
     for c in "+_":
         for at in (first, last):
             w.read(cases, family, "host", valid[:at] + c + valid[at + 1 :], fmt=fmt)
@@ -522,9 +531,14 @@ def first_fault_of_form(w: Writer, fmt: str) -> None:
     w.read(cases, family, "host", valid[:first] + "+" + valid[first:], fmt=fmt)
     w.read(cases, family, "host", valid[:first] + "-" + valid[first:], fmt=fmt)
     # Under uuid-compact, the 36 characters with an underscore for each hyphen; the braced text of
-    # them is in the list above.
+    # them is in uuid-braced's list, and uuid's own in its list.
     if fmt == "uuid-compact":
         w.read(cases, family, "host", VALID.replace("-", "_"), fmt=fmt)
+    # A sign at the first digit of each group after the first, where a port that reads each group
+    # with its host's parser would admit one. uuid-compact has no group of its own.
+    for at in range(first + 1, last + 1):
+        if places[at] == "x" and places[at - 1] != "x":
+            w.read(cases, family, "host", valid[:at] + "+" + valid[at + 1 :], fmt=fmt)
 
 
 def beyond_ascii(w: Writer, fmt: str = "uuid") -> None:

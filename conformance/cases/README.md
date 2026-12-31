@@ -882,7 +882,7 @@ Each port's declarations are in [`docs/differences.md`](../../docs/differences.m
 | [`choice-times`](choice-times.json) | 12 | Version 7 read to the millisecond whatever `rand_a` holds; the milliseconds of versions 1 and 6 rounded toward the past | `docs/answers.md`, What the time is |
 | [`choice-versions`](choice-versions.json) | 38 | The version answered as it is, 0 and 9 to 15 among them, and none for another variant | `docs/answers.md`, What the version is |
 | [`digit-case`](digit-case.json) | 115 | Every digit in each group, in lower, upper and mixed case | RFC 9562 section 4 |
-| [`first-fault`](first-fault.json) | 31 | Texts with more than one fault, forms other software writes among them | `docs/answers.md`, A refusal |
+| [`first-fault`](first-fault.json) | 42 | Texts with more than one fault, forms other software writes among them; a sign or an underscore in a digit's place, the first of each group among them, which a host's own conversion of digits may take | `docs/answers.md`, A refusal |
 | [`grammar`](grammar.json) | 452 | Each of the 36 places given characters it does not take | RFC 9562 section 4 |
 | [`lengths`](lengths.json) | 47 | Every prefix of a UUID, and texts longer than 36 characters | RFC 9562 section 4; `docs/answers.md`, A refusal |
 | [`module-tables`](module-tables.json) | 24 | Refusals and reads first stated as one port's test tables; no port is the reference, and each answer is derived as every other case's | as each case's |
@@ -897,7 +897,7 @@ Each port's declarations are in [`docs/differences.md`](../../docs/differences.m
 | [`writing-options`](writing-options.json) | 161 | UUIDs written under `variants` and `versions`: each variant at the digits that bound it and past them, sets with a gap among them, each version listed and its neighbours, a member named twice, a version of another variant, both options with `variants` judged first, and texts in upper case read under options and written in lower case | this README, The options |
 | [`uuid-braced-digit-case`](uuid-braced-digit-case.json) | 115 | `digit-case`'s texts in braces | this README, The formats |
 | [`uuid-braced-beyond-ascii`](uuid-braced-beyond-ascii.json) | 110 | `beyond-ascii`'s characters, and fullwidth braces, at a brace's place at each end, at the first and the last digit and at a hyphen's place, and before the text; its texts of digits of other scripts in braces; a lone surrogate at each brace's place and at the first and last digit | this README, The formats and The reasons |
-| [`uuid-braced-first-fault`](uuid-braced-first-fault.json) | 32 | Texts with more than one fault under `uuid-braced`: the text of each other form, `urn:uuid:` and parentheses, a 13th digit in the last group, a digit short, braces doubled, swapped and of another kind; a sign or an underscore in a digit's place, which a host's own conversion of digits may take | this README, The formats and The reasons |
+| [`uuid-braced-first-fault`](uuid-braced-first-fault.json) | 36 | Texts with more than one fault under `uuid-braced`: the text of each other form, `urn:uuid:` and parentheses, a 13th digit in the last group, a digit short, braces doubled, swapped and of another kind; a sign or an underscore in a digit's place, the first of each group among them, which a host's own conversion of digits may take | this README, The formats and The reasons |
 | [`uuid-braced-grammar`](uuid-braced-grammar.json) | 480 | Each of the 38 places given characters it does not take, a brace in a digit's place and in a hyphen's among them | this README, The formats and The reasons |
 | [`uuid-braced-lengths`](uuid-braced-lengths.json) | 49 | Every prefix of a braced UUID, the one whose closing brace is missing among them, and texts longer than 38 characters | this README, The formats and The reasons |
 | [`uuid-braced-octets`](uuid-braced-octets.json) | 174 | `octets`' octets in the braced form, a brace's place among those given an octet beyond ASCII | this README, The formats |
@@ -921,7 +921,7 @@ Each port's declarations are in [`docs/differences.md`](../../docs/differences.m
 | [`uuid-compact-versions`](uuid-compact-versions.json) | 48 | `versions`' texts without their hyphens | RFC 9562 section 4.2; this README, The formats |
 | [`uuid-compact-writes`](uuid-compact-writes.json) | 32 | `writes`' values written as 32 digits | this README, The formats |
 | [`uuid-compact-writing-options`](uuid-compact-writing-options.json) | 161 | `writing-options`' values written as 32 digits under the same options, and its texts in upper case without their hyphens | this README, The options |
-| Total | 5,042 | | |
+| Total | 5,057 | | |
 
 Every verdict and every value in the suite is computed twice: by `../tools/write_cases.py`'s own
 scan, written from this README, and by a regular expression of each form, written from RFC 9562
