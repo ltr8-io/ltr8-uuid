@@ -20,19 +20,20 @@ it (`conformance/cases/README.md`, The capabilities).
 | Rust       | `lone_surrogates`: its text is UTF-8 or bytes, and neither holds one |
 
 Each row is of the port's `main`, not released, at the commit of the suite it pins. Every port's
-`main` pins `082eaf0`, a commit of the hub's `main` written to version 3 of the case format, and its
-reader reads version 3. The Java and the TypeScript each have a reader of their own. The Python, the
-Go and the Rust read the suite with the reader that the ports of their language share, and an
-adapter of each port's own. Version 3 marks three capabilities more: `write_options`, of the 152
-`value` cases that hold an option, and `write_reasons` and `count`, which skip no case
+`main` pins `b053b6b`, a commit of the hub's `main` written to version 3 of the case format, and its
+reader reads version 3, and asks the cases of `uuid-compact` and `uuid-braced` of its format with
+the forms `COMPACT` and `BRACED`. The Java and the TypeScript each have a reader of their own. The
+Python, the Go and the Rust read the suite with the reader that the ports of their language share,
+and an adapter of each port's own. Version 3 marks three capabilities more: `write_options`, of the
+456 `value` cases that hold an option, and `write_reasons` and `count`, which skip no case
 (`conformance/cases/README.md`, The capabilities). Each port's write on its `main` takes both
 options, and refuses with a constraint refusal whose constraint is data: `UuidConstraintException`
 in the Java, `UuidConstraintError` in the TypeScript and the Python, `*ConstraintError` in the Go,
 and `UuidParserError::Constraint` in the Rust. So no port declares any of the three. The suite at
-the pin holds 1,974 cases. The readers of the Java, the TypeScript and the Python ask them all and
-skip none; those of the Go and the Rust skip the 2 of `lone_surrogates`, and ask 1,972. A port whose
+the pin holds 5,042 cases. The readers of the Java, the TypeScript and the Python ask them all and
+skip none; those of the Go and the Rust skip the 8 of `lone_surrogates`, and ask 5,034. A port whose
 write takes no options, as each port's 1.0.0 write does, declares `write_options`, and skips those
-152 cases; its write refuses nothing, and its parser has no write to ask again of a value refused.
+456 cases; its write refuses nothing, and its parser has no write to ask again of a value refused.
 No case holds a `count`. A port that moves its pin states its declarations here.
 
 ## Ones that change an answer
@@ -117,6 +118,12 @@ None.
   hold the constraint alone, and their formats hand the variant and the four version bits to a
   caller's refusal. No case states them, and the contract's What a refusal carries
   (`conformance/cases/README.md`) names a constraint and no part of the value.
+- **The Rust's syntax refusal carries the form.** On its `main`, not released,
+  `UuidParserError::Syntax` holds the `reason`, the `index`, and `form`, the form of the format that
+  refused the text, since its format takes no refusal of a caller's. The Java's, the TypeScript's,
+  the Python's and the Go's formats hand a caller's refusal the format, which answers its form, and
+  their own syntax refusals hold the reason and the index alone. No case states the form of a
+  refusal: a case's format names it.
 - **What is octets is judged by the host's brand in the TypeScript.** On its `main`, not released,
   a read and `uuidFromBytes` take for a `Uint8Array` what the getter of
   `%TypedArray%.prototype[Symbol.toStringTag]` answers `'Uint8Array'` of: a `Buffer`, a subclass and

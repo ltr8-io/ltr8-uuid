@@ -29,8 +29,8 @@ The first version reads, writes and inspects a UUID, and makes none.
   braced format refuses a text with no braces, and every form refuses a `urn:uuid:` prefix. Each
   form bounds its text's length, so no option limits it: the first 37, 33 or 39 characters fix a
   refusal's verdict, reason and index, and a port may read the rest to state the text's length in
-  code points. Every port reads and writes the 36 characters. `COMPACT` and `BRACED` are stated by
-  the conformance suite, and no port's `main` holds them yet.
+  code points. Every port's 1.0.0 reads and writes the 36 characters alone. `COMPACT` and `BRACED`
+  are stated by the conformance suite, and every port's `main` holds them, in no release.
 - **It is written back** in its format's form, in lower case, and converted to and from its 16
   octets. Its value is the same UUID whichever form it was read from. A form is of the text alone:
   the 16 octets are RFC 9562's, the most significant first, under every form, and a braced text does
