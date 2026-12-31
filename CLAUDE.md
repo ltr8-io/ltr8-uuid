@@ -16,7 +16,7 @@ here.
 
 Every port has released 1.0.0, on 2026-12-17. The conformance suite's stated cases are written, in
 `conformance/cases/`, to version 3 of the case format, and each port's own test asks them. Each port
-reads the suite at a commit it pins. Every port's `main`, not released, pins `b053b6b`, of the hub's
+reads the suite at a commit it pins. Every port's `main`, not released, pins `5c1fb85`, of the hub's
 `main` at version 3, and its reader reads version 3. That pin holds two formats beside `uuid`,
 `uuid-compact` and `uuid-braced`, the 32 digits and the braced text (ltr8-io/ltr8-uuid#62), and
 every port's format on its `main` holds the forms they ask. The Java and the TypeScript each have a
