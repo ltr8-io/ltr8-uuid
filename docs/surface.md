@@ -163,7 +163,9 @@ caller's refusal, are no part of a case: the case format has no key for them, an
 refusal holds the constraint alone in those four. The Rust's format takes no refusal of a caller's,
 and its own `UuidParserError::Constraint` holds them, as `variant` and `version_bits`
 (`differences.md`). They are the value's own. Each port holds them by its own tests
-(`docs/adding-a-port.md`).
+(`docs/adding-a-port.md`). The contract's What a refusal carries (`conformance/cases/README.md`,
+Judging a case) lets a port's own refusal carry them, and the format's form, which the Rust's
+`UuidParserError::Syntax` holds.
 
 No refusal of this library is for a length. `LENGTH` is a reason of the form, which names an index,
 and its message states the text's length, which the Python's gives in code points of a `str` and in
