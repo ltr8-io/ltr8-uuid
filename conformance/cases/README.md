@@ -835,9 +835,11 @@ nothing more. The case format has no key for the variant or the version found, a
 nothing of the input (Judging a case, in the contract above, What a refusal carries). Both are the
 value's own, which its `octets` state: the variant by the first digit of the fourth group, as The
 value says, and the four version bits, 0 to 15, by the first digit of the third group, whatever the
-variant. A port whose write hands them to a caller's refusal holds them to the value by its own
-tests ([`docs/adding-a-port.md`](../../docs/adding-a-port.md)); its own refusal holds the
-constraint alone.
+variant. A port whose write hands them to a caller's refusal, or whose own refusal carries them,
+holds them to the value by its own tests ([`docs/adding-a-port.md`](../../docs/adding-a-port.md)).
+The Java's, the TypeScript's, the Python's and the Go's own refusals hold the constraint alone. The
+Rust's takes no refusal of a caller's, and its own `UuidParserError::Constraint` carries the
+variant and the version bits beside the constraint, as What a refusal carries allows.
 
 ## The writer's reasons
 
