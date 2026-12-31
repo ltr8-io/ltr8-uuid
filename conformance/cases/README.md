@@ -4,7 +4,7 @@ This directory is the conformance suite of ltr8-uuid: cases of texts, octets, va
 in JSON, that every port must answer as stated. Each port has one test, its reader, that reads
 every file here and checks every case against the library. This README is everything a reader's
 author needs. Its first sections are the contract every ltr8 hub's suite shares, held byte for byte
-with ltr8-io-standards' `docs/case-format.md`; the later ones are this hub's format, options,
+with ltr8-io-standards' `docs/case-format.md`; the later ones are this hub's formats, options,
 values, reasons, writes and families.
 
 A port reads the suite at a hub commit it pins, or from a checkout the hub's checker has passed.
@@ -634,44 +634,90 @@ answered so, a write among them. It passes only when no case failed and the
 suite held no fault.
 <!-- common: end -->
 
-## The format
+## The formats
 
-The suite has one format, `uuid`: RFC 9562's text of a UUID, read to its value and written back.
-It reads a text, and the same text as ASCII or UTF-8 octets where a port reads octets; a case
-whose input is octets that are no UTF-8 holds `octets`. Every accepted case holds `written`, the
-write of the value read under the case's options. A case holding a `value` writes it, under its
-`options` where it holds some.
+The suite has three formats, each a form of a UUID's text, read to its value and written back. Each
+reads a text, and the same text as ASCII or UTF-8 octets where a port reads octets; a case whose
+input is octets that are no UTF-8 holds `octets`. Every accepted case holds `written`, the write of
+the value read under the case's options. A case holding a `value` writes it, under its `options`
+where it holds some.
 
-- **The text** is exactly 36 characters: groups of 8, 4, 4, 4 and 12 hexadecimal digits, separated
-  by single hyphens (RFC 9562 section 4). A digit is ASCII `0`-`9`, `a`-`f` or `A`-`F`, the cases
-  mixed at will. Nothing else is read: no braces, no `urn:uuid:` prefix, no form without hyphens,
-  no space before or after, no digit of another script.
+| Format | Its text | Length | The places that hold no digit, from 0 | Example |
+|---|---|---:|---|---|
+| `uuid` | RFC 9562's: groups of 8, 4, 4, 4 and 12 hexadecimal digits, separated by single hyphens (section 4) | 36 | a hyphen at 8, 13, 18 and 23 | `f81d4fae-7dec-11d0-a765-00a0c91e6bf6` |
+| `uuid-compact` | the 32 hexadecimal digits of `uuid`'s text, with no hyphen | 32 | none | `f81d4fae7dec11d0a76500a0c91e6bf6` |
+| `uuid-braced` | the 36 characters of `uuid`'s text inside `{` and `}`: [MS-DTYP] section 2.3.4.3's curly braced GUID string | 38 | `{` at 0, a hyphen at 9, 14, 19 and 24, and `}` at 37 | `{f81d4fae-7dec-11d0-a765-00a0c91e6bf6}` |
+
+Each format reads its own form alone, and writes its own form alone. A text of one form is refused
+by each other format as any text out of place is (The reasons): `uuid` refuses the 32 digits for
+`SEPARATOR` at 8 and a braced text for `DIGIT` at 0; `uuid-compact` refuses the 36 characters for
+`DIGIT` at 8 and a braced text for `DIGIT` at 0; and `uuid-braced` refuses either of the others for
+`SEPARATOR` at 0. The three are texts of one value: a text of each form of one UUID reads to the
+same value, and a `value` is written by each format in its own form.
+
+RFC 9562 states the 36 characters of `uuid`. The text of `uuid-braced` is Microsoft's curly braced
+GUID string, [MS-DTYP] section 2.3.4.3
+(https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/222af2d3-5c00-4899-bc87-ed4c6515e80d):
+its ABNF is `"{" UUID "}"`, where `UUID` is the string form of RFC 4122 section 3, the 36
+characters. `uuid-braced` reads that text, and nothing wider. [MS-DTYP] says nothing of the case of
+the digits; RFC 4122 section 3, which it names, writes them in lower case and reads them in either
+case, as each format here does. This README cites no specification for the text of `uuid-compact`:
+it is the 32 digits, which each host names in its own way, as Python's `uuid.UUID.hex` answers them.
+The reasons, the indexes and the write of `uuid-compact` and `uuid-braced` are this README's, as the
+options are (The options).
+
+A port has one format type, whose option `form` picks the text it reads and writes: `HYPHENATED`,
+`COMPACT` or `BRACED`, and `HYPHENATED` where it is unset. The parser a case of `uuid` is asked of
+is the port's format made with the case's options and no `form`, or the form `HYPHENATED`; that of
+a case of `uuid-compact` is the format made with the case's options and the form `COMPACT`; and
+that of a case of `uuid-braced` the format made with them and the form `BRACED`. A case's
+`options` never name `form`, since its format says it. [`docs/surface.md`](../../docs/surface.md)
+gives each port's spelling of the option, where a port has it.
+
+- **The text** is exactly of its form's length. A digit is ASCII `0`-`9`, `a`-`f` or `A`-`F`, the
+  cases mixed at will, and a place that holds no digit takes its one character. Nothing else is
+  read: no `urn:uuid:` prefix, no parentheses, no space before or after, no digit of another
+  script, and no text of another form.
 - **The characters are judged before the length**, from the first, and a text is refused at the
   first one out of place (`../../docs/answers.md`, A refusal). It is refused for its length only
-  where every character it has, up to the 36th, is as the form requires. So every character before
-  a refusal's index is ASCII, and the index is the same counted in code points, UTF-16 units or
-  octets. An octet beyond ASCII is never a digit nor a hyphen.
+  where every character it has, up to the form's last, is as the form requires. So every character
+  before a refusal's index is ASCII, and the index is the same counted in code points, UTF-16 units
+  or octets. An octet beyond ASCII is never a digit, a hyphen nor a brace.
 - **A port whose string is octets**, as Go's is, or whose read takes either, as a read in Rust may,
   asks each of its reads of a text and of its octets alike. Each octet is judged alone, and is one
-  of the 36, whether it begins a character, continues one or does neither. So the octets `eda080`,
-  the three that UTF-8 would give a surrogate, are refused at the first of them, as any other octet
-  beyond ASCII is. They are no lone surrogate, which has no octets (Text values). An octet of any
-  kind after 36 that are in place is refused for `LENGTH` at 36.
-- **Writing** gives RFC 9562's form in lower case, its four hyphens in place: one spelling of 36
-  characters, the same under every option. The read takes a digit in either case, which is the
-  form's and no option's, and no option of this library admits another spelling, so a text read in
-  upper case is written in lower case, under options or none: `digit-case` and
-  `writing-options.upper-case` state it.
+  of the form's places, whether it begins a character, continues one or does neither. So the octets
+  `eda080`, the three that UTF-8 would give a surrogate, are refused at the first of them, as any
+  other octet beyond ASCII is. They are no lone surrogate, which has no octets (Text values). An
+  octet of any kind after all the form's places are in place is refused for `LENGTH` at the form's
+  length: 36, 32 or 38.
+- **Writing** gives the format's form in lower case, each place that holds no digit with its one
+  character: one spelling, of the form's length, the same under every option. The read takes a
+  digit in either case, which is the form's and no option's, and no option of this library admits
+  another spelling, so a text read in upper case is written in lower case, under options or none:
+  `digit-case` and `writing-options.upper-case` state it, and their families of each other form.
 
 ## The reasons
 
 | Reason | What is wrong | `index` |
 |---|---|---|
-| `DIGIT` | a character other than a hexadecimal digit where a digit belongs, a hyphen among them | that character |
-| `SEPARATOR` | a character other than a hyphen at the 9th, 14th, 19th or 24th place | that character |
-| `LENGTH` | every character up to the 36th is in place, and there are fewer than 36 or more | the end of a short text; 36, the 37th character, of a long one |
+| `DIGIT` | a character other than a hexadecimal digit where a digit belongs, a hyphen or a brace among them | that character |
+| `SEPARATOR` | a character other than the form's own in a place that holds no digit: other than a hyphen at the 9th, 14th, 19th or 24th place of `uuid`; other than `{` at the first place of `uuid-braced`, a hyphen at its 10th, 15th, 20th or 25th, or `}` at its 38th | that character |
+| `LENGTH` | every character up to the form's last is in place, and there are fewer than the form's length or more | the end of a short text; the form's length, its next character, of a long one |
 
-Every reason names an index.
+Every reason names an index. Where each occurs under each format, the index counted from 0:
+
+| Format | `DIGIT` | `SEPARATOR` | `LENGTH` of a shorter text | `LENGTH` of a longer text |
+|---|---|---|---|---|
+| `uuid` | at a digit's place | at 8, 13, 18 or 23 | at its end | at 36 |
+| `uuid-compact` | at any place, 0 to 31 | never: every place holds a digit | at its end | at 32 |
+| `uuid-braced` | at a digit's place, from 1 to 36 | at 0, 9, 14, 19, 24 or 37 | at its end | at 38 |
+
+So under `uuid-braced` the text with its closing brace missing is refused for `LENGTH` at 37, as
+any shorter text whose every character is in place is. Another character in that place, a 13th
+digit of the last group among them, is `SEPARATOR` at 37. A digit short, the `}` stands where a
+digit belongs, which is `DIGIT` at 36. A brace where a digit belongs is `DIGIT`, and one where a
+hyphen belongs is `SEPARATOR`. Under `uuid` and `uuid-compact` a brace is `DIGIT` wherever it
+stands.
 
 ## The value
 
@@ -688,6 +734,10 @@ names no index (The options, A write).
 | `timestamp` | the timestamp field as RFC 9562 lays it out, a decimal string: 100-nanosecond intervals since 1582-10-15T00:00:00Z for versions 1 and 6, milliseconds since 1970-01-01T00:00:00Z for version 7 | only for versions 1, 6 and 7 |
 | `unix_millis` | the time as milliseconds since 1970-01-01T00:00:00Z, rounded toward the past for versions 1 and 6 | with `timestamp` |
 | `instant` | the time exactly, as a decimal string of the nanoseconds since 1970-01-01T00:00:00Z, with `-` before a time before it | with `timestamp` |
+
+The value is the same UUID under each format: a text of each form of one UUID reads to the same
+`accepted`, and a `value` holds the same `octets` whichever format writes it. A form is the
+format's, and a value has none.
 
 The order of the octets is RFC 9562 section 4's, the first octet the most significant. A reader
 holds the port's conversion to octets, and from them, to `octets`: it is how the suite states the
@@ -735,26 +785,29 @@ that is its refusal. Three cases list one, `options.refused.2`, `options.refused
 `options.refused.5`: below 0, and 2^53 - 1 of either sign. Its reader passes those that its type
 cannot hold, as cases run and not skipped, and asserts their number.
 
-No option is of the text's length. The form bounds it at 36 characters, and a longer text is refused
-for `LENGTH` at index 36: its first 37 characters fix the verdict, the reason and the index, and a
-port may read the rest to state the text's length in code points. So no case holds a `count`: the
-contract puts one only beside a constraint that bounds a length, `min_length`, `max_length` or
-`length`, and this library has none. `LENGTH` is a reason of the form, which names an index and no
-count. A write of a value, whose text is always 36 characters, is never refused for it; a write of a
-text is refused for it as the read of that text is (A write of a text, in the contract above).
+No option is of the text's length. Each form bounds it, at 36 characters in `uuid`, 32 in
+`uuid-compact` and 38 in `uuid-braced`, and a longer text is refused for `LENGTH` at that index: its
+first 37, 33 or 39 characters fix the verdict, the reason and the index, and a port may read the
+rest to state the text's length in code points. So no case holds a `count`: the contract puts one
+only beside a constraint that bounds a length, `min_length`, `max_length` or `length`, and this
+library has none. `LENGTH` is a reason of the form, which names an index and no count. A write of a
+value, whose text is always of its form's length, is never refused for it; a write of a text is
+refused for it as the read of that text is (A write of a text, in the contract above).
 
 **A write.** A write takes the same options as the read, and judges the value as the read of the
 text it would write is judged (The rule of a write, in the contract above): `variants` first, then
 `versions`, the first that the value breaks named as the constraint, with no index and no count. It
-refuses nothing else. Every 128 bits have a text, so no value is refused for want of one (The
-writer's reasons), and the text is always of the form and of 36 characters, so no reason of a read
-refuses a write of a value. Under every option it writes the one spelling, lower case (The format).
+refuses nothing else. Every 128 bits have a text in every form, so no value is refused for want of
+one (The writer's reasons), and the text is always of the form and of its length, so no reason of a
+read refuses a write of a value. Under every option each format writes its one spelling, lower case
+(The formats).
 The value of a text refused for an option, written again under all the case's options, is refused
 for that option, since no length and no other option can refuse it first. No format holds a length
 by default either, so no case refused for an option has a value whose text, written again, breaks
 one (Refused, with a constraint, in the contract above), and the writer needs no guard for it.
 
-The family `writing-options` states writes under options:
+The family `writing-options` states writes under options, and `uuid-compact-writing-options` and
+`uuid-braced-writing-options` state the same of their formats:
 
 - each set of variants against a UUID at each first digit of the fourth group that bounds a variant,
   `0`, `7`, `8`, `b`, `c`, `d`, `e` and `f`, so that each bound is met from both sides: each variant
@@ -785,8 +838,8 @@ constraint alone.
 
 No format of this library has a writer's reason.
 
-Every 128 bits are a UUID, and every UUID has a text of RFC 9562's form, so no value of this
-README's shape is one the form cannot spell, and none is past a range of the library. No write of a
+Every 128 bits are a UUID, and every UUID has a text of each form, so no value of this README's
+shape is one a form cannot spell, and none is past a range of the library. No write of a
 value is refused for a reason: it is refused only for an option, as a constraint.
 
 ## The writer's options
@@ -806,12 +859,16 @@ options declares it.
 compares no count. No case holds a `count` (The options), so its row is 0, and a reader holds a
 port's count only where a rule asks one, which no rule of this suite does.
 
+No capability marks the cases of `uuid-compact` and `uuid-braced`, and this README states none of
+its own. A port's reader asks them once its format holds the forms, and until then reads the suite
+at a commit it pins from before they were written (The formats).
+
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
-| `octets` | 165 | it reads no octets |
-| `lone_surrogates` | 2 | its string cannot hold a lone surrogate, or is octets |
-| `write_options` | 152 | its write takes no options |
-| `write_reasons` | 96 | its write's refusal carries no reason or constraint as data |
+| `octets` | 494 | it reads no octets |
+| `lone_surrogates` | 8 | its string cannot hold a lone surrogate, or is octets |
+| `write_options` | 456 | its write takes no options |
+| `write_reasons` | 288 | its write's refusal carries no reason or constraint as data |
 | `count` | 0 | its refusal for a length carries no count |
 
 Each port's declarations are in [`docs/differences.md`](../../docs/differences.md).
@@ -838,26 +895,58 @@ Each port's declarations are in [`docs/differences.md`](../../docs/differences.m
 | [`versions`](versions.json) | 48 | Each version 1 to 8 in each digit of the IETF variant | RFC 9562 section 4.2 |
 | [`writes`](writes.json) | 32 | 16 octets written as text, the high bit of the first and the ninth octet each set and clear | RFC 9562 section 4 |
 | [`writing-options`](writing-options.json) | 161 | UUIDs written under `variants` and `versions`: each variant at the digits that bound it and past them, sets with a gap among them, each version listed and its neighbours, a member named twice, a version of another variant, both options with `variants` judged first, and texts in upper case read under options and written in lower case | this README, The options |
-| Total | 1,974 | | |
+| [`uuid-braced-digit-case`](uuid-braced-digit-case.json) | 115 | `digit-case`'s texts in braces | this README, The formats |
+| [`uuid-braced-beyond-ascii`](uuid-braced-beyond-ascii.json) | 110 | `beyond-ascii`'s characters, and fullwidth braces, at a brace's place at each end, at the first and the last digit and at a hyphen's place, and before the text; its texts of digits of other scripts in braces; a lone surrogate at each brace's place and at the first and last digit | this README, The formats and The reasons |
+| [`uuid-braced-first-fault`](uuid-braced-first-fault.json) | 32 | Texts with more than one fault under `uuid-braced`: the text of each other form, `urn:uuid:` and parentheses, a 13th digit in the last group, a digit short, braces doubled, swapped and of another kind; a sign or an underscore in a digit's place, which a host's own conversion of digits may take | this README, The formats and The reasons |
+| [`uuid-braced-grammar`](uuid-braced-grammar.json) | 480 | Each of the 38 places given characters it does not take, a brace in a digit's place and in a hyphen's among them | this README, The formats and The reasons |
+| [`uuid-braced-lengths`](uuid-braced-lengths.json) | 49 | Every prefix of a braced UUID, the one whose closing brace is missing among them, and texts longer than 38 characters | this README, The formats and The reasons |
+| [`uuid-braced-octets`](uuid-braced-octets.json) | 174 | `octets`' octets in the braced form, a brace's place among those given an octet beyond ASCII | this README, The formats |
+| [`uuid-braced-options`](uuid-braced-options.json) | 102 | `options`' texts in braces, under the same options; the options that build no parser are `options`' alone | this README, The options |
+| [`uuid-braced-rfc-examples`](uuid-braced-rfc-examples.json) | 16 | `rfc-examples`' texts in braces, each read to the value it has under `uuid` | RFC 9562 sections 4, 5.9, 5.10, Appendices A and B; this README, The formats |
+| [`uuid-braced-sampled`](uuid-braced-sampled.json) | 200 | Random UUIDs braced, in random case, and each with one character changed, removed or added | as each case's |
+| [`uuid-braced-variants`](uuid-braced-variants.json) | 75 | `variants`' texts in braces | RFC 9562 section 4.1, Table 1; this README, The formats |
+| [`uuid-braced-versions`](uuid-braced-versions.json) | 48 | `versions`' texts in braces | RFC 9562 section 4.2; this README, The formats |
+| [`uuid-braced-writes`](uuid-braced-writes.json) | 32 | `writes`' values written in braces | this README, The formats |
+| [`uuid-braced-writing-options`](uuid-braced-writing-options.json) | 161 | `writing-options`' values written in braces under the same options, and its texts in upper case braced | this README, The options |
+| [`uuid-compact-digit-case`](uuid-compact-digit-case.json) | 115 | `digit-case`'s texts without their hyphens | this README, The formats |
+| [`uuid-compact-beyond-ascii`](uuid-compact-beyond-ascii.json) | 81 | `beyond-ascii`'s characters at the first, the last and two inner digits, and before the text; its texts of digits of other scripts without their hyphens; a lone surrogate at the first and the last digit | this README, The formats and The reasons |
+| [`uuid-compact-first-fault`](uuid-compact-first-fault.json) | 30 | Texts with more than one fault under `uuid-compact`: the text of each other form, `urn:uuid:` and parentheses, a `0x` prefix, hyphens out of place; a sign or an underscore in a digit's place, which a host's own conversion of digits may take | this README, The formats and The reasons |
+| [`uuid-compact-grammar`](uuid-compact-grammar.json) | 416 | Each of the 32 places given characters it does not take, a hyphen and a brace among them | this README, The formats and The reasons |
+| [`uuid-compact-lengths`](uuid-compact-lengths.json) | 43 | Every prefix of the 32 digits, and texts longer than 32 characters | this README, The formats and The reasons |
+| [`uuid-compact-octets`](uuid-compact-octets.json) | 155 | `octets`' octets in the compact form | this README, The formats |
+| [`uuid-compact-options`](uuid-compact-options.json) | 102 | `options`' texts without their hyphens, under the same options; the options that build no parser are `options`' alone | this README, The options |
+| [`uuid-compact-rfc-examples`](uuid-compact-rfc-examples.json) | 16 | `rfc-examples`' texts without their hyphens, each read to the value it has under `uuid` | RFC 9562 sections 4, 5.9, 5.10, Appendices A and B; this README, The formats |
+| [`uuid-compact-sampled`](uuid-compact-sampled.json) | 200 | Random UUIDs as 32 digits, in random case, and each with one character changed, removed or added | as each case's |
+| [`uuid-compact-variants`](uuid-compact-variants.json) | 75 | `variants`' texts without their hyphens | RFC 9562 section 4.1, Table 1; this README, The formats |
+| [`uuid-compact-versions`](uuid-compact-versions.json) | 48 | `versions`' texts without their hyphens | RFC 9562 section 4.2; this README, The formats |
+| [`uuid-compact-writes`](uuid-compact-writes.json) | 32 | `writes`' values written as 32 digits | this README, The formats |
+| [`uuid-compact-writing-options`](uuid-compact-writing-options.json) | 161 | `writing-options`' values written as 32 digits under the same options, and its texts in upper case without their hyphens | this README, The options |
+| Total | 5,042 | | |
 
 Every verdict and every value in the suite is computed twice: by `../tools/write_cases.py`'s own
-scan, written from this README, and by a regular expression written from RFC 9562 section 4 with
-Python's `uuid` module for the value, the variant, the version and the version 1 time; the times of
-versions 6 and 7 are read from the layouts of sections 5.6 and 5.7 apart from either, and the
-Appendix A vectors of versions 3 and 5 are held to Python's `uuid3` and `uuid5`. A case is written
-only where the two agree. The reason and the index are the scan's, by the rules above; the RFC
-names neither.
+scan, written from this README, and by a regular expression of each form, written from RFC 9562
+section 4 for `uuid` and from The formats for `uuid-compact` and `uuid-braced`, with Python's `uuid`
+module for the value, the variant, the version and the version 1 time; the times of versions 6 and 7
+are read from the layouts of sections 5.6 and 5.7 apart from either, and the Appendix A vectors of
+versions 3 and 5 are held to Python's `uuid3` and `uuid5`. A case is written only where the two
+agree. The reason and the index are the scan's, by the rules above; the RFC names neither.
+
+`../tools/check.py` reads every text and every octets of the suite again, sharing nothing with the
+writer: a regular expression of each format's places, written from The formats, finds the longest
+start of the text whose every character is in place, and The reasons give the verdict, the reason
+and the index from it. It holds each case to them, and an accepted case's `octets` to the digits
+that regular expression reads.
 
 A write is computed twice too. The writer spells a value with Python's `uuid`, reads the text back
-by the scan and by the regular expression, which must give the value in lower case, and judges it
-by the options as the read of that text is judged. `../tools/check.py` gives the format a `write`
-of its own, written from this README and sharing nothing with the writer: the variant from the three
+by the scan and by the regular expression, which must give the value in lower case, and judges it by
+the options as the read of that text is judged. `../tools/check.py` gives the format a `write` of
+its own, written from this README and sharing nothing with the writer: the variant from the three
 high bits of the ninth octet, the version from the high four of the seventh, and the text from the
-octets in their groups. The shared checker holds every `value` case to it, both ways: written or
-refused, the constraint and the text. `check.py` holds two more answers to it, which the shared
-checker does not: the `written` of every accepted case, the write of the value read under the
-case's options; and the value of every text refused for an option, which is written again refused
-for that option.
+octets in their groups, joined as each format's form joins them. The shared checker holds every
+`value` case to it, both ways: written or refused, the constraint and the text. `check.py` holds two
+more answers to it, which the shared checker does not: the `written` of every accepted case, the
+write of the value read under the case's options; and the value of every text refused for an option,
+which is written again refused for that option.
 
 ## Disputed cases
 

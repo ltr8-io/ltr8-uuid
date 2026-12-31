@@ -66,6 +66,11 @@ all that its author needs.
   the port fetches it, in CI as on a desk. A suite that was not fetched fails the test.
 - It reads the version of the case format that the README's line states, 3, and refuses a suite of
   another version.
+- It asks each case of its format's form: a case of `uuid` of the format of no form, one of
+  `uuid-compact` of the format with the form `COMPACT`, and one of `uuid-braced` with the form
+  `BRACED` (the README, The formats). No capability skips the cases of a form. A port whose format
+  holds no form yet pins a commit of the suite from before those two formats were written, and
+  moves its pin when its format holds them.
 - It skips no case but those of a capability the port declares it lacks. The declaration is a row of
   [`differences.md`](differences.md), Capability declarations. `write_options` skips the `value`
   cases that hold an option, where the port's write takes none. `write_reasons` and `count` skip
@@ -90,6 +95,8 @@ all that its author needs.
   - an option whose list holds what is no variant or no whole number, where the language lets a
     caller write it. A list that names a thing twice is stated by the suite (the README, The
     options);
+  - a `form` that is none of the three, where the language lets a caller give one, refused when the
+    format is made;
   - a read of a range of a larger text, where the port has one: what stands before and after the
     range changes no answer, and an index counts from the start that `surface.md` says;
   - an answer that is the host's own, such as the text or the order. The suite holds it through the
