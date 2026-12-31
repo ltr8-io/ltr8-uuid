@@ -116,14 +116,17 @@ None.
   from each write. Its message names neither. Its format takes no refusal of a caller's: a caller
   maps the error. The Java's, the TypeScript's, the Python's and the Go's own constraint refusals
   hold the constraint alone, and their formats hand the variant and the four version bits to a
-  caller's refusal. No case states them, and the contract's What a refusal carries
-  (`conformance/cases/README.md`) names a constraint and no part of the value.
+  caller's refusal. No case states them. The contract's What a refusal carries
+  (`conformance/cases/README.md`, Judging a case) lets a port's own refusal carry a UUID's variant
+  and version bits, as facts of the value the constraint judged and not characters of the input.
+  The Rust's is kept, as the manager recommended in ltr8-io/ltr8-io-standards#118.
 - **The Rust's syntax refusal carries the form.** On its `main`, not released,
   `UuidParserError::Syntax` holds the `reason`, the `index`, and `form`, the form of the format that
   refused the text, since its format takes no refusal of a caller's. The Java's, the TypeScript's,
   the Python's and the Go's formats hand a caller's refusal the format, which answers its form, and
   their own syntax refusals hold the reason and the index alone. No case states the form of a
-  refusal: a case's format names it.
+  refusal: a case's format names it. The contract's What a refusal carries
+  (`conformance/cases/README.md`, Judging a case) lets a port's own refusal carry the format's form.
 - **What is octets is judged by the host's brand in the TypeScript.** On its `main`, not released,
   a read and `uuidFromBytes` take for a `Uint8Array` what the getter of
   `%TypedArray%.prototype[Symbol.toStringTag]` answers `'Uint8Array'` of: a `Buffer`, a subclass and
