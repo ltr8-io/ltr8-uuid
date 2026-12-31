@@ -34,7 +34,7 @@ The first version reads, writes and inspects a UUID, and makes none.
 - **It is written back** in its format's form, in lower case, and converted to and from its 16
   octets. Its value is the same UUID whichever form it was read from. A form is of the text alone:
   the 16 octets are RFC 9562's, the most significant first, under every form, and a braced text does
-  not make them the layout of [MS-DTYP] section 2.3.4.2, whose first three fields are little-endian.
+  not make them the layout of [MS-DTYP] section 2.3.4.2, whose fields are little-endian.
 - **A parser may admit some variants and versions alone**, and refuses a UUID of another, naming
   the option that refuses it. A list of variants or versions admits what it holds, so an empty one
   admits nothing and makes no parser.
