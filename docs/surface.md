@@ -119,8 +119,21 @@ check of a write answers true exactly where the write succeeds
 | A write the options refuse | `UuidConstraintException`, `constraint()` → `VARIANTS` or `VERSIONS`, by default; or what the format's `UuidFormat.WriteRefusal` answers from its `constraint`, which is handed the library's lower-case spelling of the UUID, the format, the constraint, and the variant and the four version bits found | `UuidConstraintError`, `constraint` → `'VARIANTS'` or `'VERSIONS'`, by default; or what the format's `UuidWriteRefusal` answers from its `constraint`, which is handed the library's lower-case spelling of the UUID, the format, the constraint, and the variant and the four version bits found | `UuidConstraintError`, `constraint` → `'VARIANTS'` or `'VERSIONS'`, by default; or what the format's `UuidFormat.WriteRefusal` answers from its `constraint`, which is handed the library's lower-case spelling of the UUID, the format, the constraint, and the variant and the four version bits found | `*ConstraintError`, `Constraint` → `ConstraintVariants` or `ConstraintVersions`, by default; or what the format's `WriteRefusal` answers from its `Constraint`, which is handed the library's lower-case spelling of the UUID, the format, the constraint, and the variant and the four version bits found | `UuidParserError::Constraint`, whose `constraint` is `Variants` or `Versions`, and which holds the `variant` and the `version_bits` found; a caller maps the error, and the format takes no refusal of a caller's |
 | A text written that is not of the form | `UuidSyntaxException`, by default; or what `WriteRefusal.syntax` answers | `UuidSyntaxError`, by default; or what `UuidWriteRefusal.syntax` answers | `UuidSyntaxError`, by default; or what `WriteRefusal.syntax` answers | `*SyntaxError`, by default; or what `WriteRefusal.Syntax` answers | `UuidParserError::Syntax` |
 | What a read throws in place of a UUID | `UuidFormat.ReadRefusal`, given to `Builder.readRefusal`, whose `constraint` is handed the variant and the version found too | `UuidReadRefusal`, the option `readRefusal`, whose `constraint` is handed the variant and the version found too; the library's are `UUID_READ_REFUSAL` and `UUID_WRITE_REFUSAL` | `UuidFormat.ReadRefusal`, the keyword `read_refusal`, whose `constraint` is handed the variant and the version found too; the library's are `UuidFormat.DEFAULT_READ_REFUSAL` and `UuidFormat.DEFAULT_WRITE_REFUSAL` | `ReadRefusal`, the field of `Options`, whose `Constraint` is handed the variant and the version found too; a nil one is the library's errors | none: a read answers the library's `UuidParserError` |
+| The form of the text it reads and writes | | | | | |
 | Its options | `format.variants()`, `format.versions()`, each an `Optional` | `format.options`, frozen: `variants` and `versions`, each list absent where it was not given | `fmt.variants`, `fmt.versions`, each a `frozenset`, or `None` where it was not given | `f.Variants()`, `f.Versions()`, each a slice of the caller's own and whether the option is set | `format.variants()`, `format.versions()`, each an `Option` of a slice: `None` of `variants` where it admits every variant, and of `versions` where it was not given |
 | Options judged without a format | `builder.validate(refusal)`, a call of a `UuidOptionRefusal` for each violation | `uuidOptionViolations(options)` → a list of `UuidOptionViolation`; `uuidFormat` throws a `RangeError` at the first | none: the constructor raises a `ValueError`, or a `TypeError` for a wrong type or a refusal that lacks a method, at the first | none: `NewFormat` answers an `error` at the first | none: `build` answers a `BuildError` at the first |
+
+No port's format has the option `form`: it is on no port's `main`, and its row above is empty. The
+suite states the two forms it adds beside the 36 characters, as the formats `uuid-compact` and
+`uuid-braced` ([`conformance/cases/README.md`](../conformance/cases/README.md), The formats). Each
+port is to gain it as an option of its one format type: `form`, whose values are `HYPHENATED`,
+`COMPACT` and `BRACED`, and `HYPHENATED` where it is unset. A host spells it as its ltr8-jsonpointer
+port spells that library's `form`, with a constant for each form beside the format of no option
+where that port has one (ltr8-io/ltr8-uuid#62). A format of a form reads its own form alone, and
+writes it of a value, of the two halves, and into octets where it writes octets; its write of a text
+writes a text of its form as given; its checks answer of a text of its form; and its accessor
+answers the form in force. A value that is no form, which a host whose form is a string can be
+given, is refused when the format is made. Each cell is written when its port holds the option.
 
 On the TypeScript's `main`, `parseUuid`, `tryParseUuid`, `isValidUuid`, `uuidRefusal` and
 `uuidParser`, with a parser's `refusal` and `violation`, are removed: they are its 1.0.0's, which
@@ -257,5 +270,7 @@ A yes is an answer that was right for every accepted case of the suite, with Pyt
 
 ## What no port has
 
-No UUID is generated, of any version. No other text form is read or written: braces, `urn:uuid:`,
-the 32 digits without hyphens.
+No UUID is generated, of any version. No port reads or writes a text of another form than the 36
+characters: the 32 digits and the braced text, which the suite states, are in no port's format yet
+(A format). Nor is a text with `urn:uuid:` before it read or written in any form, nor the 36
+characters inside `(` and `)`, and no form of either is proposed (ltr8-io/ltr8-uuid#62).

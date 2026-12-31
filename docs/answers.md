@@ -12,17 +12,26 @@ each port's own, is for reading, and may change.
 
 - **The characters are judged before the length.** A port judges each character from the first,
   and refuses at the first one out of place. It refuses for the length only when every character
-  up to the 36th is as required: at the end of a shorter text, and at index 36, its 37th
-  character, of a longer one. So `1-2-3-4-5` is refused for a digit at index 1, and text that
-  starts with a brace or with `urn:uuid:` for a digit at index 0.
+  up to the form's last is as required: at the end of a shorter text, and at the form's length, 36
+  of the hyphenated text, 32 of the compact and 38 of the braced, of a longer one. So under the
+  hyphenated form `1-2-3-4-5` is refused for a digit at index 1, and text that starts with a brace
+  or with `urn:uuid:` for a digit at index 0. Under the braced form a text that starts with no brace
+  is refused for the separator at index 0, and one whose closing brace is missing for the length at
+  index 37.
 
   Every character before the index is then ASCII, so the index is the same whether a language
   counts UTF-16 units, code points or octets. A port that judged the length first would not agree
   with the others: 35 ASCII characters and one outside the Basic Multilingual Plane are 37 units
   to one language and 36 characters to another.
 
-- **A hyphen where a digit belongs is refused for the digit.** Anything but a hyphen at index 8,
-  13, 18 or 23 is refused for the separator.
+- **A hyphen or a brace where a digit belongs is refused for the digit.** Anything but the form's
+  own character, in a place that holds no digit, is refused for the separator: anything but a
+  hyphen at index 8, 13, 18 or 23 of the hyphenated text, and anything but `{` at 0, a hyphen at 9,
+  14, 19 or 24, or `}` at 37 of the braced text. Every place of the compact text holds a digit, so
+  it is never refused for the separator. A 13th digit in the last group of a braced text stands
+  where `}` belongs, and is refused for the separator at 37.
+- **The index counts from the start of the text given**, a brace included, so a fault of a digit
+  is one place further along in the braced text than in the hyphenated one.
 - **A digit is ASCII** `0` to `9`, `a` to `f` or `A` to `F`. A digit of another script, which a
   language's own conversion may take, is refused for the digit.
 

@@ -16,16 +16,22 @@ here.
 
 Every port has released 1.0.0, on 2026-12-17. The conformance suite's stated cases are written, in
 `conformance/cases/`, to version 3 of the case format, and each port's own test asks them. Each port
-reads the suite at a commit it pins. Every port's `main`, not released, pins `082eaf0`, of the
-hub's `main` at version 3, and its reader reads version 3. The Java and the TypeScript each have a
-reader of their own; the Python, the Go and the Rust read with the reader that the ports of their
-language share, and an adapter of each port's own. Every port's `main` reads and writes with a
-format in place of its parser. The comparison of ports is not written.
+reads the suite at a commit it pins. Every port's `main`, not released, pins `082eaf0`, of the hub's
+`main` at version 3, and its reader reads version 3. The hub's `main` holds two formats more than
+that pin, `uuid-compact` and `uuid-braced`, the 32 digits and the braced text
+(ltr8-io/ltr8-uuid#62), which no port's format holds yet: a port moves its pin to them when its
+format holds the forms. The Java and the TypeScript each have a reader of their own; the Python, the
+Go and the Rust read with the reader that the ports of their language share, and an adapter of each
+port's own. Every port's `main` reads and writes with a format in place of its parser. The
+comparison of ports is not written.
 
-The owner has ruled on what the first version answers, and `README.md` states it: the
-platform's own UUID type where it has one, the one text form of RFC 9562, the 16 octets, the
-variant, the version and the time of a version 1, 6 or 7, and no generation of any UUID. A
-question outside that is a proposal, and an issue here.
+The owner has ruled on what the first version answers: the platform's own UUID type where it has
+one, the one text form of RFC 9562, the 16 octets, the variant, the version and the time of a
+version 1, 6 or 7, and no generation of any UUID. A question outside that is a proposal, and an
+issue here. Two text forms beside RFC 9562's, the 32 digits and the braced text, are such a
+proposal, ltr8-io/ltr8-uuid#62, whose comments record the owner's answers and the manager's choices.
+The suite states them, `README.md` states what the library answers with them, and no port holds them
+yet.
 
 ## The ports
 

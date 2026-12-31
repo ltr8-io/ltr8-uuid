@@ -1,11 +1,13 @@
 """Checks the suite without any port: every file and case against the contract in
-``../cases/README.md`` and the format below, the README's table of families against the files, and
-that the suite and the disputed cases are as ``write_cases.py`` writes them. The format is given a
+``../cases/README.md`` and the formats below, the README's table of families against the files, and
+that the suite and the disputed cases are as ``write_cases.py`` writes them. Each format is given a
 ``write``, the checker's own means of a write, to which the shared code holds every ``value`` case
 both ways. Two checks of the write that the shared code does not make are this hub's, by the same
 means: that every accepted case's ``written`` is the write of the value read under the case's
 options, and that the value of every text refused for an option is written again refused for that
-option. Exits 1 on any fault, naming each: the hub's first, then the shared check's.
+option. A third is of the reads: every text and octets is read again here, by regular expressions
+of each format's places, and held to its case's verdict, reason and index, and an accepted one to
+its octets. Exits 1 on any fault, naming each: the hub's first, then the shared check's.
 
 usage: check.py [--cases DIR]
 
@@ -61,7 +63,8 @@ def versions(v):
 
 # The checker's own means of a write, written from the README and sharing nothing with
 # write_cases.py: the variant from the high bits of the ninth octet, the version from the high
-# nibble of the seventh, and the text from the octets in their groups.
+# nibble of the seventh, and the text from the octets in their groups, joined as each format's form
+# joins them.
 
 # The variant of each value of the ninth octet's three high bits (RFC 9562 section 4.1, Table 1).
 VARIANT_OF_BITS = (
@@ -72,12 +75,18 @@ NO_PARSER = ("constraint", "options", None)
 NO_VALUE = ("reason", "NO_VALUE")
 
 
-def spelled(octets: bytes) -> str:
-    """RFC 9562 section 4's form of the octets, in lower case: each group's octets as two digits."""
+def spelled(octets: bytes, fmt: str = "uuid") -> str:
+    """The form of ``fmt`` of the octets, in lower case: each group's octets as two digits, the
+    groups joined by hyphens, by nothing in ``uuid-compact``, and inside braces in ``uuid-braced``
+    (The formats)."""
     out, at = [], 0
     for size in GROUPS:
         out.append("".join(f"{b:02x}" for b in octets[at : at + size]))
         at += size
+    if fmt == "uuid-compact":
+        return "".join(out)
+    if fmt == "uuid-braced":
+        return "{" + "-".join(out) + "}"
     return "-".join(out)
 
 
@@ -92,8 +101,8 @@ def admits(options: dict) -> bool:
     return not (versions_ and variants and "IETF" not in variants)
 
 
-def hub_write(v, options: dict) -> tuple:
-    """What the format made with ``options`` writes for ``v``: ``("written", text)``, or
+def hub_write(v, options: dict, fmt: str = "uuid") -> tuple:
+    """What the format ``fmt`` made with ``options`` writes for ``v``: ``("written", text)``, or
     ``("constraint", name, None)`` for the option it breaks, ``variants`` judged before
     ``versions``. It returns for every value and never raises: a value of no UUID's shape answers
     ``NO_VALUE``, and options of no parser ``NO_PARSER``, which no case states."""
@@ -109,15 +118,121 @@ def hub_write(v, options: dict) -> tuple:
             return ("constraint", "variants", None)
         if "versions" in options and version not in options["versions"]:
             return ("constraint", "versions", None)
-        return ("written", spelled(octets))
+        return ("written", spelled(octets, fmt))
     except (AttributeError, KeyError, TypeError, ValueError):
         return NO_VALUE
 
 
-# The text of the form, by a regular expression of RFC 9562 section 4: the octets a text names.
-TEXT = re.compile(
-    r"([0-9a-fA-F]{8})-([0-9a-fA-F]{4})-([0-9a-fA-F]{4})-([0-9a-fA-F]{4})-([0-9a-fA-F]{12})"
-)
+def writer(fmt: str):
+    """The checker's write of the format ``fmt``, as the shared code calls it."""
+    return lambda v, options: hub_write(v, options, fmt)
+
+
+# Each format's places, as the README's The formats lays them out, from the first: a run of so
+# many digits, or the one character a place that holds no digit takes. RFC 9562 section 4 gives
+# uuid's; uuid-compact's and uuid-braced's are the README's.
+HEXDIG = "[0-9a-fA-F]"
+LAYOUTS = {
+    "uuid": (8, "-", 4, "-", 4, "-", 4, "-", 12),
+    "uuid-compact": (32,),
+    "uuid-braced": ("{", 8, "-", 4, "-", 4, "-", 4, "-", 12, "}"),
+}
+
+
+def place_patterns(layout: tuple) -> list[str]:
+    """The pattern of each place in turn: a digit's, or the one character a place takes."""
+    out: list[str] = []
+    for part in layout:
+        out += [HEXDIG] * part if isinstance(part, int) else [re.escape(part)]
+    return out
+
+
+PLACES = {fmt: place_patterns(layout) for fmt, layout in LAYOUTS.items()}
+# The text of each form, a group for each run of digits: the octets a text names.
+TEXTS = {
+    fmt: "".join(f"({HEXDIG}{{{part}}})" if isinstance(part, int) else re.escape(part)
+                 for part in layout)
+    for fmt, layout in LAYOUTS.items()
+}  # fmt: skip
+TEXT = {fmt: re.compile(pattern) for fmt, pattern in TEXTS.items()}
+TEXT_OCTETS = {fmt: re.compile(pattern.encode("ascii")) for fmt, pattern in TEXTS.items()}
+
+
+def in_place(patterns: list[str]) -> str:
+    """A pattern of the longest start of a text whose every character is in place: each place
+    optional, and each only after the one before it."""
+    pattern = ""
+    for place in reversed(patterns):
+        pattern = f"(?:{place}{pattern})?"
+    return pattern
+
+
+PREFIX = {fmt: re.compile(in_place(patterns)) for fmt, patterns in PLACES.items()}
+PREFIX_OCTETS = {
+    fmt: re.compile(in_place(patterns).encode("ascii")) for fmt, patterns in PLACES.items()
+}
+
+
+def read_again(fmt: str, text: str | bytes) -> tuple:
+    """The answer to a read of ``text`` under ``fmt``, by the regular expressions above and the
+    README's rules: ``("accepted", octets)``, or ``("refused", reason, index)``. The characters are
+    judged before the length, from the first: a text is refused at the first out of place, for
+    ``DIGIT`` where the place is a digit's and ``SEPARATOR`` where it is not, and for ``LENGTH``
+    only where every character it has, up to the form's last, is in place."""
+    octets = isinstance(text, bytes)
+    size = len(PLACES[fmt])
+    found = (PREFIX_OCTETS if octets else PREFIX)[fmt].match(text)
+    placed = len(found.group(0)) if found else 0
+    if placed < min(len(text), size):
+        reason = "DIGIT" if PLACES[fmt][placed] == HEXDIG else "SEPARATOR"
+        return ("refused", reason, placed)
+    whole = (TEXT_OCTETS if octets else TEXT)[fmt].fullmatch(text)
+    if whole is None:
+        return ("refused", "LENGTH", min(len(text), size))
+    digits = b"".join(whole.groups()).decode("ascii") if octets else "".join(whole.groups())
+    return ("accepted", digits.lower())
+
+
+def read_faults(cases_dir: Path) -> list[str]:
+    """Each case of a text or of octets read again by ``read_again``: a case refused for a reason
+    has its reason and index, and every other case, accepted or refused for an option, is of the
+    form, with the octets its ``accepted`` states."""
+    faults: list[str] = []
+    for path in lc.family_files(cases_dir):
+        try:
+            cases = json.loads(path.read_text(encoding="ascii"))["cases"]
+        except (ValueError, KeyError, TypeError, UnicodeDecodeError):
+            continue
+        for case in cases if isinstance(cases, list) else []:
+            if not isinstance(case, dict) or case.get("format") not in LAYOUTS:
+                continue
+            where = f"{path.stem}: case {case.get('id', '?')}"
+            try:
+                if "octets" in case:
+                    text = bytes.fromhex(case["octets"])
+                elif "input" in case:
+                    text = lc.as_text(case["input"])
+                else:
+                    continue
+            except (TypeError, ValueError):
+                continue
+            got = read_again(case["format"], text)
+            refused = case.get("refused")
+            if isinstance(refused, dict) and "reason" in refused:
+                stated = ("refused", refused["reason"], refused.get("index"))
+                if got != stated:
+                    faults.append(f"{where}: refused {stated[1:]}, where the read again answers"
+                                  f" {got}")  # fmt: skip
+            elif got[0] != "accepted":
+                faults.append(
+                    f"{where}: no refusal for a reason, where the read again answers {got}"
+                )
+            elif (
+                isinstance(case.get("accepted"), dict) and case["accepted"].get("octets") != got[1]
+            ):
+                faults.append(f"{where}: accepted as {case['accepted'].get('octets')!r}, where the"
+                              f" read again answers {got[1]!r}")  # fmt: skip
+    return faults
 
 
 def write_faults(cases_dir: Path) -> list[str]:
@@ -137,30 +252,35 @@ def write_faults(cases_dir: Path) -> list[str]:
             where = f"{path.stem}: case {case.get('id', '?')}"
             options = case.get("options", {})
             options = options if isinstance(options, dict) else {}
+            fmt = case.get("format") if case.get("format") in LAYOUTS else "uuid"
             if "written" in case and isinstance(case.get("accepted"), dict):
-                got = hub_write({"octets": case["accepted"].get("octets")}, options)
+                got = hub_write({"octets": case["accepted"].get("octets")}, options, fmt)
                 if got != ("written", case["written"]):
                     faults.append(f"{where}: written {case['written']!r}, where the hub's write"
                                   f" of the value read answers {got}")  # fmt: skip
             refused = case.get("refused")
             if isinstance(refused, dict) and "constraint" in refused:
-                found = TEXT.fullmatch(case["input"]) if isinstance(case["input"], str) else None
+                found = (
+                    TEXT[fmt].fullmatch(case["input"]) if isinstance(case["input"], str) else None
+                )
                 if found is None:
                     faults.append(
                         f"{where}: refused for {refused['constraint']}, and no UUID's text"
                     )
                     continue
-                got = hub_write({"octets": "".join(found.groups()).lower()}, options)
+                got = hub_write({"octets": "".join(found.groups()).lower()}, options, fmt)
                 if got != ("constraint", refused["constraint"], None):
                     faults.append(f"{where}: refused for {refused['constraint']}, where the hub's"
                                   f" write of its value again answers {got}")  # fmt: skip
     return faults
 
 
+# The three formats are alike but for their form (The formats): the same options, reasons and
+# value, and each its own write.
 SPEC = lc.Spec(
     {
-        "uuid": lc.Format(
-            "uuid",
+        fmt: lc.Format(
+            fmt,
             writes=True,
             octets=True,
             written=True,
@@ -169,8 +289,9 @@ SPEC = lc.Spec(
             constraints=frozenset({"variants", "versions"}),
             value=value,
             options_refused=True,
-            write=hub_write,
+            write=writer(fmt),
         )
+        for fmt in LAYOUTS
     }
 )
 
@@ -180,7 +301,7 @@ def main() -> None:
     parser.add_argument("--cases", type=Path)
     args = parser.parse_args()
     cases = args.cases or HERE.parent / "cases"
-    faults = write_faults(cases)
+    faults = read_faults(cases) + write_faults(cases)
     for fault in faults:
         print(fault)
     # The shared check runs whatever the hub's found, so that each fault of either is named.
