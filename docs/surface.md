@@ -167,6 +167,17 @@ and its own `UuidParserError::Constraint` holds them, as `variant` and `version_
 Judging a case) lets a port's own refusal carry them, and the format's form, which the Rust's
 `UuidParserError::Syntax` holds.
 
+A value function may not answer null, and a read through one never takes a null for a refusal
+(`docs/project-model.md` of ltr8-io-standards, A format, The reads). The Java's `readValue` and
+`tryReadValue`, of a text, a range and octets, throw a `NullPointerException` whose message is `the
+value function answered null`. The TypeScript's `readValue` and `tryReadValue` throw a `TypeError`
+for a function that answers `null` or `undefined`, and the Python's `read_value` and
+`try_read_value` one for `None`. A text refused calls no function, and its quiet read answers
+nothing. The Go and the Rust tell a value from a refusal by their types: the Go's `ParseValue`
+answers a `nil` the function made with a `nil` error, and `TryParseValue` with `true`; the Rust's
+`read_value` answers a `None` the function made as `Ok(None)`, and `try_read_value` as
+`Some(None)`.
+
 No refusal of this library is for a length. `LENGTH` is a reason of the form, which names an index,
 and its message states the text's length, which the Python's gives in code points of a `str` and in
 octets of octets. So the rule that every library's own refusal for a length carries its count beside
